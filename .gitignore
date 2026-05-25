@@ -1,6 +1,12 @@
+# 환경변수/시크릿 파일 제외
+/src/main/resources/application-local.yaml
+/src/main/resources/application-secret.yaml
 .env
 .env.*
-!.env.example
+
+### Claude Code ###
+.claude/settings.local.json
+.omc/
 
 HELP.md
 .gradle
