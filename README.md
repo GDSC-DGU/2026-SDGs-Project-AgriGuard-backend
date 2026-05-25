@@ -17,9 +17,9 @@
 
 <br/>
 
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?style=flat-square&logo=springboot&logoColor=white)
-![Java](https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.x-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-Cache-DC382D?style=flat-square&logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/AI_Server-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
@@ -66,7 +66,7 @@
 │  └────────┬────────┘   └────────┬─────────┘   └──────┬──────┘  │
 │           │                     │                     │         │
 │  ┌────────▼─────────────────────▼─────────────────────▼──────┐ │
-│  │                     Database (MySQL)                        │ │
+│  │                Database (Supabase PostgreSQL)                │ │
 │  │   사용자 | 진단 기록 | 감염 정도 | 위험도 | 방제 이력       │ │
 │  └────────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────┘
@@ -151,10 +151,10 @@ risk_analysis            treatment_history
 
 | 분류 | 기술 |
 |------|------|
-| Language | Java 17 |
-| Framework | Spring Boot 3.x |
+| Language | Java 21 |
+| Framework | Spring Boot 4.x |
 | ORM | Spring Data JPA / Hibernate |
-| Database | MySQL 8.0 |
+| Database | Supabase PostgreSQL |
 | Cache | Redis |
 | Auth | Spring Security + JWT |
 | API Communication | RestTemplate / WebClient (AI Server) |
@@ -193,31 +193,20 @@ src/
 
 ### 요구사항
 
-- Java 17+
-- MySQL 8.0+
+- Java 21+
+- Supabase PostgreSQL
 - Redis
 - Docker (선택)
 
 ### 환경변수 설정
 
-```yaml
-# application.yml
-spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/farm_assistant
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-
-ai:
-  server:
-    url: ${AI_SERVER_URL}   # FastAPI 서버 주소
-
-weather:
-  api:
-    key: ${WEATHER_API_KEY}
-
-jwt:
-  secret: ${JWT_SECRET}
+```bash
+SUPABASE_DB_URL=jdbc:postgresql://db.<project-ref>.supabase.co:5432/postgres?sslmode=require
+SUPABASE_DB_USERNAME=postgres
+SUPABASE_DB_PASSWORD=<database-password>
+AI_SERVER_URL=<fastapi-server-url>
+WEATHER_API_KEY=<weather-api-key>
+JWT_SECRET=<jwt-secret>
 ```
 
 ### 실행

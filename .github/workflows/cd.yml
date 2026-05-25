@@ -48,6 +48,9 @@ jobs:
       - name: Run tests
         run: ./gradlew test
 
+      - name: Check formatting
+        run: ./gradlew spotlessCheck
+
       - name: Run contract tests
         run: |
           if [ -d "src/contractTest/resources/contracts" ] && [ "$(find src/contractTest/resources/contracts -name "*.groovy" -o -name "*.yml" -o -name "*.yaml" | wc -l)" -gt 0 ]; then

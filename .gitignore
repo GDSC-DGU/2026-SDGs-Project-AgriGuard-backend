@@ -1,4 +1,6 @@
-/src/main/resources
+.env
+.env.*
+!.env.example
 
 HELP.md
 .gradle
