@@ -1,11 +1,15 @@
 spring:
+  profiles:
+    active: local
+
   application:
     name: sdg
+  application.admin.enabled: false  # IntelliJ JMX 바인딩 오류 방지 (Windows)
 
   datasource:
-    url: jdbc:postgresql://${SUPABASE_HOST:localhost}:${SUPABASE_PORT:5432}/${SUPABASE_DB:postgres}
-    username: ${SUPABASE_USER:postgres}
-    password: ${SUPABASE_PASSWORD:postgres}
+    url: ${SUPABASE_DB_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${SUPABASE_DB_USERNAME:postgres}
+    password: ${SUPABASE_DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
@@ -30,6 +34,10 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
     baseline-version: 0
+    # 풀러(pooler)는 Flyway DDL과 호환 안 됨 → 직접 연결 URL 별도 지정
+    url: ${SUPABASE_DIRECT_URL:${SUPABASE_DB_URL}}
+    username: ${SUPABASE_DIRECT_USERNAME:${SUPABASE_DB_USERNAME}}
+    password: ${SUPABASE_DIRECT_PASSWORD:${SUPABASE_DB_PASSWORD}}
 
 scheduling:
   weather-cleanup:
