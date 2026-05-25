@@ -8,7 +8,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class SdgApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(SdgApplication.class, args);
-	}
+  public static void main(String[] args) {
+    SpringApplication.run(SdgApplication.class, args);
+  }
 }
