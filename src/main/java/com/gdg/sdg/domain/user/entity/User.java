@@ -39,6 +39,27 @@ public class User {
   @Column(name = "farm_type", length = 50)
   private String farmType;
 
+  @Builder.Default
+  @Column(
+      name = "notify_diagnosis_result",
+      nullable = false,
+      columnDefinition = "BOOLEAN DEFAULT true")
+  private Boolean notifyDiagnosisResult = true;
+
+  @Builder.Default
+  @Column(
+      name = "notify_treatment_reminder",
+      nullable = false,
+      columnDefinition = "BOOLEAN DEFAULT true")
+  private Boolean notifyTreatmentReminder = true;
+
+  @Builder.Default
+  @Column(
+      name = "notify_weather_alert",
+      nullable = false,
+      columnDefinition = "BOOLEAN DEFAULT false")
+  private Boolean notifyWeatherAlert = false;
+
   @CreationTimestamp
   @Column(name = "created_at", nullable = false, updatable = false)
   private LocalDateTime createdAt;

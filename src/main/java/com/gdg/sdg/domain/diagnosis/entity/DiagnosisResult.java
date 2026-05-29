@@ -52,4 +52,10 @@ public class DiagnosisResult {
   @Builder.Default
   @Column(name = "rank", nullable = false)
   private Integer rank = 1;
+
+  @Column(columnDefinition = "TEXT")
+  private String description;
+
+  @Column(length = 255)
+  private String source;
 }
