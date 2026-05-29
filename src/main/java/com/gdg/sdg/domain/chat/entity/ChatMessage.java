@@ -29,8 +29,8 @@ public class ChatMessage {
   @Column(nullable = false, length = 10)
   private String role;
 
-  @Column(nullable = false, columnDefinition = "TEXT")
-  private String content;
+  @Column(name = "text", nullable = false, columnDefinition = "TEXT")
+  private String text;
 
   @Builder.Default
   @Column(nullable = false, columnDefinition = "BOOLEAN DEFAULT false")
