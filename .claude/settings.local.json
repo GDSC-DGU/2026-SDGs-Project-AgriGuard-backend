@@ -10,7 +10,16 @@
       "Bash(git rm *)",
       "Bash(git add *)",
       "Bash(git commit -m ' *)",
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "mcp__claude_ai_Notion__notion-fetch",
+      "mcp__claude_ai_Notion__notion-search",
+      "mcp__context7__query-docs",
+      "Bash(./gradlew test:*)",
+      "Bash(docker info:*)",
+      "Bash(cat:*)",
+      "Bash(./gradlew clean test:*)",
+      "WebSearch",
+      "Bash(./gradlew spotlessApply:*)"
     ]
   }
 }

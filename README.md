@@ -11,18 +11,19 @@
 ╚══════╝ ╚═════╝  ╚══╝╚══╝       ╚═════╝ ╚═════╝ ╚══════╝   ╚═╝       ╚═╝  ╚═╝╚═╝
 ```
 
-### 🌿 Low-cost AI Farm Assistant — Backend Server
+### Low-cost AI Farm Assistant — Backend Server
 
 **스마트폰 하나로 작물 질병을 진단하고, 방제 시점을 예측하는 저비용 AI 농업 플랫폼**
 
 <br/>
 
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.x-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Spring AI](https://img.shields.io/badge/Spring_AI-2.0-6DB33F?style=flat-square&logo=spring&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-Cache-DC382D?style=flat-square&logo=redis&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-Upstash-DC382D?style=flat-square&logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=flat-square&logo=docker&logoColor=white)
-![FastAPI](https://img.shields.io/badge/AI_Server-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![FastAPI](https://img.shields.io/badge/Image_Analysis-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
 
 <br/>
 
@@ -30,7 +31,7 @@
 
 ---
 
-## 📌 프로젝트 개요
+## 프로젝트 개요
 
 현재 스마트팜 기술은 **높은 초기 구축 비용**, **기술 접근성 한계**, **질병 대응 의사결정의 어려움** 등으로 소규모 농가에서 활용이 제한된다.
 
@@ -44,222 +45,243 @@
 
 ---
 
-## 🏗️ 시스템 아키텍처
+## 시스템 아키텍처
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                        Mobile App (Flutter)                     │
-└──────────────────────────────┬──────────────────────────────────┘
-                               │ REST API
-                               ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    Backend Server (Spring Boot)                  │
-│                                                                  │
-│  ┌─────────────────┐   ┌──────────────────┐   ┌─────────────┐  │
-│  │  Image Upload   │   │  Weather Service  │   │  Auth / JWT │  │
-│  │  & Processing   │   │  (Location-based) │   │   Module    │  │
-│  └────────┬────────┘   └────────┬─────────┘   └─────────────┘  │
-│           │                     │                                │
-│  ┌────────▼────────┐   ┌────────▼─────────┐   ┌─────────────┐  │
-│  │  AI Server      │   │  Risk Analysis    │   │  Dashboard  │  │
-│  │  연동 (FastAPI) │   │  Service          │   │  Service    │  │
-│  └────────┬────────┘   └────────┬─────────┘   └──────┬──────┘  │
-│           │                     │                     │         │
-│  ┌────────▼─────────────────────▼─────────────────────▼──────┐ │
-│  │                Database (Supabase PostgreSQL)                │ │
-│  │   사용자 | 진단 기록 | 감염 정도 | 위험도 | 방제 이력       │ │
-│  └────────────────────────────────────────────────────────────┘ │
-└─────────────────────────────────────────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    AI Analysis Server (FastAPI)                  │
-│                                                                  │
-│   Leaf Segmentation  →  Disease Segmentation  →  Classification │
-│                                    ↓                            │
-│                           Severity Estimation                   │
-│          (SAM2 · DINOv2 · XGBoost · PlantVillage Dataset)       │
-└─────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│                         Mobile App (Flutter)                         │
+└───────────────────────────────┬──────────────────────────────────────┘
+                                │ REST API
+                                ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│                   Backend Server (Spring Boot 4.x)                   │
+│                                                                      │
+│  ┌──────────────┐  ┌──────────────┐  ┌────────────┐  ┌───────────┐  │
+│  │  Auth / JWT  │  │    Image     │  │  Weather   │  │ Calendar  │  │
+│  │  (Security)  │  │   Upload &   │  │  Service   │  │ Dashboard │  │
+│  │              │  │  Forwarding  │  │ (기상청API)│  │ Statistics│  │
+│  └──────────────┘  └──────┬───────┘  └─────┬──────┘  └───────────┘  │
+│                           │                │                         │
+│  ┌────────────────────────┼────────────────┼─────────────────────┐   │
+│  │              Spring AI Integration      │                     │   │
+│  │                                         │                     │   │
+│  │  ┌─────────────┐  ┌──────────────┐  ┌──┴───────────────┐     │   │
+│  │  │ ChatClient  │  │  ChatMemory  │  │   VectorStore    │     │   │
+│  │  │ (Gemini)    │  │  (대화 이력) │  │   (pgvector)     │     │   │
+│  │  └──────┬──────┘  └──────────────┘  └──────────────────┘     │   │
+│  │         │                                                     │   │
+│  │  ┌──────┴──────┐  ┌──────────────┐  ┌──────────────────┐     │   │
+│  │  │  RAG Chat   │  │  Embedding   │  │   Structured     │     │   │
+│  │  │  Service    │  │  (Gemini)    │  │   Output         │     │   │
+│  │  └─────────────┘  └──────────────┘  └──────────────────┘     │   │
+│  └───────────────────────────────────────────────────────────────┘   │
+│                                                                      │
+│  ┌───────────────────────────────────────────────────────────────┐   │
+│  │            Database (Supabase PostgreSQL + pgvector)           │   │
+│  │  사용자 | 진단 기록 | 방제 단계 | 기상 | 채팅 | 벡터 임베딩  │   │
+│  └───────────────────────────────────────────────────────────────┘   │
+│                                                                      │
+│  ┌───────────────────┐                                               │
+│  │  Redis (Upstash)  │  ← 기상 데이터 캐싱 (30분 TTL)               │
+│  └───────────────────┘                                               │
+└──────────┬───────────────────────────────────────────────────────────┘
+           │ HTTP (이미지 전송)
+           ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│                   Image Analysis Server (FastAPI)                     │
+│                                                                      │
+│    Leaf Segmentation  →  Disease Segmentation  →  Classification     │
+│                                   ↓                                  │
+│                          Severity Estimation                         │
+│         (SAM2 · DINOv2 · XGBoost · PlantVillage Dataset)            │
+└──────────────────────────────────────────────────────────────────────┘
 ```
+
+### 아키텍처 설계 요약
+
+| 구성 요소 | 기술 | 역할 |
+|---|---|---|
+| **Backend Server** | Spring Boot 4.x + Spring AI | REST API, 인증, LLM 연동, RAG 챗봇, 기상 데이터 |
+| **Image Analysis Server** | FastAPI (Python) | 작물 잎 이미지 질병 진단 (딥러닝 모델 서빙) |
+| **LLM** | Google Gemini API | 채팅 응답 생성, 텍스트 임베딩 (Spring AI로 직접 호출) |
+| **Database** | Supabase PostgreSQL + pgvector | 사용자, 진단, 채팅, 벡터 임베딩 저장 |
+| **Cache** | Redis (Upstash) | 기상 데이터 캐싱 (Cache-Aside, 30분 TTL) |
+| **Client** | Flutter | 모바일 앱 (Android / iOS) |
 
 ---
 
-## ⚙️ 주요 기능
+## 주요 기능
 
-### 🔬 1. 작물 질병 분석 연동
+### 1. 작물 질병 진단
 AI 서버(FastAPI)와 통신하여 업로드된 작물 잎 이미지를 분석한다.
 
-- 잎 영역 Segmentation
-- 병변 영역 Segmentation
-- 질병 종류 분류
-- 감염 면적 비율 기반 Severity 추정 (`0~10%` 경미 / `10~30%` 보통 / `30%+` 심각)
+- 잎 영역 / 병변 영역 Segmentation
+- 질병 종류 분류 및 신뢰도 순위 제공
+- 감염 면적 비율 기반 심각도 추정 (경미 / 보통 / 심각)
+- 병변 위치 좌표 제공 (lesion bounding box)
+- 진단 결과에 대한 증상 설명 및 방제 추천 제공
 
-### 🌦️ 2. 위치 기반 기상 데이터 수집
-사용자의 위치 정보를 기반으로 Weather API를 호출하여 실시간 환경 데이터를 수집한다.
+### 2. 위치 기반 기상 데이터
+사용자의 위치 정보를 기반으로 기상청 API를 호출하여 환경 데이터를 수집한다.
 
-- 온도 / 습도 / 강수량 수집 및 정제
-- 질병별 환경 위험 조건 매핑
+- 기온 / 습도 / 강수량 수집
+- 기상청 격자(nx, ny) 기반 조회
+- Redis(Upstash) 30분 TTL 캐시 (Cache-Aside 전략)
+- TTL 기반 캐시 만료 및 자동 정리 스케줄러
 
-### 📊 3. 개인 맞춤 위험도 계산
-진단 결과 + 기상 데이터 + 사용자 진단 이력을 종합하여 위험도를 산출한다.
+### 3. 방제 가이드
+진단 결과를 기반으로 질병별 방제 단계와 대응 가이드를 제공한다.
 
-- 현재 감염 정도 반영
-- 과거 진단 이력 가중치 적용
-- 정기 배치를 통한 위험도 재계산 및 상태 업데이트
+- 질병별 방제 단계 순서 및 상세 설명
+- 사용 농약 정보 제공
+- 농촌진흥청 기준 크롤링 데이터 기반
 
-### 📅 4. 방제 시점 추천
-위험도 분석 결과를 바탕으로 방제 우선순위와 대응 가이드를 제공한다.
+### 4. 진단 기록 및 대시보드
+사용자의 진단 이력을 관리하고 캘린더 / 통계 형태로 제공한다.
 
-- `24~48시간 내 방제 권장` 등 구체적 시점 안내
-- 고온다습 환경에서의 확산 가능성 경보
-- 즉시 제거가 필요한 병변 알림
+- 진단 기록 목록 조회 (작물 / 심각도 / 방제상태 필터링)
+- 월별 캘린더 기록 및 특정 날짜 기록 조회
+- 월별 통계 (전체 / 심각 / 방제완료 건수)
+- 마이페이지 통계 요약 (총 진단 수, 월간 진단 수, 방제 완료 수)
 
-### 📈 5. 대시보드용 데이터 제공
-사용자 작물 관리 현황을 프론트엔드에 전달한다.
+### 5. AI 챗봇 (RAG 기반)
+농촌진흥청 등 신뢰할 수 있는 출처의 데이터를 기반으로 AI 상담을 제공한다.
 
-- 날짜별 위험도 변화 추이
-- 감염 정도 변화 기록
-- 방제 이력 및 추천 기록 조회
+- 진단 연계 채팅 / 자유 채팅 세션 관리
+- pgvector 기반 의미 유사도 검색 (768차원 Gemini Embedding)
+- 응답 출처 표시 및 검증 여부 제공
 
----
+### 6. 인증 및 사용자 관리
+JWT 기반 인증 시스템으로 사용자를 관리한다.
 
-## 🗄️ 데이터베이스 구조
-
-```
-users                    diagnosis_records
-├── id (PK)              ├── id (PK)
-├── username             ├── user_id (FK)
-├── email                ├── image_url
-├── location_lat         ├── disease_type
-├── location_lng         ├── severity (%)
-└── created_at           ├── diagnosed_at
-                         └── image_result_url
-
-risk_analysis            treatment_history
-├── id (PK)              ├── id (PK)
-├── diagnosis_id (FK)    ├── user_id (FK)
-├── risk_score           ├── diagnosis_id (FK)
-├── weather_temp         ├── treatment_type
-├── weather_humidity     ├── treated_at
-├── weather_rainfall     └── notes
-└── analyzed_at
-```
+- 회원가입 / 로그인 / 로그아웃
+- AccessToken / RefreshToken 기반 토큰 관리
+- 내 정보 조회 및 수정
 
 ---
 
-## 🛠️ 기술 스택
+## 문서
+
+| 문서 | 설명 |
+|------|------|
+| [API 명세서](docs/api/api-spec.md) | 전체 API 엔드포인트 및 Request/Response 명세 |
+| [ERD](docs/database/erd.md) | 데이터베이스 테이블 설계 및 관계도 |
+
+---
+
+## 기술 스택
 
 | 분류 | 기술 |
 |------|------|
 | Language | Java 21 |
 | Framework | Spring Boot 4.x |
+| AI Integration | Spring AI 2.0 (Gemini Chat, Embedding, pgvector VectorStore) |
 | ORM | Spring Data JPA / Hibernate |
-| Database | Supabase PostgreSQL |
-| Cache | Redis |
+| Database | Supabase PostgreSQL + pgvector |
+| Migration | Flyway |
+| Cache | Redis (Upstash) |
 | Auth | Spring Security + JWT |
-| API Communication | RestTemplate / WebClient (AI Server) |
 | Build | Gradle |
-| Container | Docker / Docker Compose |
-| External API | Weather API (OpenWeatherMap 등) |
+| Code Style | Spotless (Google Java Format) |
+| Image Analysis | FastAPI (별도 서버, Python) |
 
 ---
 
-## 📂 프로젝트 구조
+## 프로젝트 구조
 
 ```
 src/
 └── main/
-    ├── java/com/lowcost/farmassistant/
+    ├── java/com/gdg/sdg/
+    │   ├── config/                # Security 등 설정
     │   ├── domain/
-    │   │   ├── user/            # 사용자 도메인
-    │   │   ├── diagnosis/       # 진단 기록 도메인
-    │   │   ├── risk/            # 위험도 분석 도메인
-    │   │   └── treatment/       # 방제 이력 도메인
+    │   │   ├── user/              # 사용자 도메인
+    │   │   │   ├── entity/
+    │   │   │   └── repository/
+    │   │   ├── token/             # RefreshToken 도메인
+    │   │   │   ├── entity/
+    │   │   │   └── repository/
+    │   │   ├── diagnosis/         # 진단 도메인
+    │   │   │   ├── entity/
+    │   │   │   └── repository/
+    │   │   ├── treatment/         # 방제 단계 도메인
+    │   │   │   ├── entity/
+    │   │   │   └── repository/
+    │   │   ├── weather/           # 기상 데이터 도메인
+    │   │   │   ├── entity/
+    │   │   │   └── repository/
+    │   │   ├── chat/              # 채팅 도메인
+    │   │   │   ├── entity/
+    │   │   │   └── repository/
+    │   │   └── embedding/         # RAG 벡터 임베딩 도메인
+    │   │       ├── entity/
+    │   │       └── repository/
     │   ├── global/
-    │   │   ├── config/          # Security, Redis, Async 설정
-    │   │   ├── exception/       # 글로벌 예외 처리
-    │   │   └── response/        # 공통 응답 형식
-    │   ├── infra/
-    │   │   ├── ai/              # AI 서버 연동 클라이언트
-    │   │   └── weather/         # Weather API 클라이언트
-    │   └── batch/               # 위험도 재계산 배치
+    │   │   └── util/              # 유틸리티
+    │   └── scheduler/             # 스케줄러 (기상 데이터 정리 등)
     └── resources/
-        └── application.yml
+        ├── db/migration/          # Flyway 마이그레이션
+        ├── application.yml
+        └── application.yaml
 ```
 
 ---
 
-## 🚀 시작하기
+## 시작하기
 
 ### 요구사항
 
 - Java 21+
-- Supabase PostgreSQL
-- Redis
-- Docker (선택)
+- Supabase PostgreSQL (pgvector 확장)
 
 ### 환경변수 설정
+
+`.env.example`을 복사하여 `.env` 파일을 생성한다.
+
+```bash
+cp .env.example .env
+```
 
 ```bash
 SUPABASE_DB_URL=jdbc:postgresql://db.<project-ref>.supabase.co:5432/postgres?sslmode=require
 SUPABASE_DB_USERNAME=postgres
 SUPABASE_DB_PASSWORD=<database-password>
-AI_SERVER_URL=<fastapi-server-url>
-WEATHER_API_KEY=<weather-api-key>
-JWT_SECRET=<jwt-secret>
 ```
 
 ### 실행
 
 ```bash
-# 의존성 설치 및 빌드
+# 빌드
 ./gradlew build
 
 # 실행
 ./gradlew bootRun
-
-# Docker Compose로 실행
-docker-compose up -d
 ```
 
 ---
 
-## 📡 API 명세
-
-| Method | Endpoint | 설명 |
-|--------|----------|------|
-| `POST` | `/api/auth/signup` | 회원가입 |
-| `POST` | `/api/auth/login` | 로그인 |
-| `POST` | `/api/diagnosis` | 작물 이미지 업로드 및 진단 요청 |
-| `GET` | `/api/diagnosis/{id}` | 진단 결과 조회 |
-| `GET` | `/api/diagnosis/history` | 진단 이력 목록 조회 |
-| `GET` | `/api/risk/current` | 현재 위험도 조회 |
-| `GET` | `/api/dashboard` | 대시보드 데이터 조회 |
-| `GET` | `/api/treatment/history` | 방제 이력 조회 |
-| `POST` | `/api/treatment` | 방제 기록 등록 |
-
----
-
-## 👥 팀원
+## 팀원
 
 | 역할 | 이름 | 담당 |
 |------|------|------|
-| Backend | **정종인** | API 서버 개발, 이미지 업로드 파이프라인, AI 서버 연동, 위험도 계산 서비스 |
-| Backend | **정유현** | Weather API 연동, 방제 추천 로직, 대시보드 데이터 가공, 배치 처리, 캐싱 최적화 |
+| Backend | **정종인** | API 서버 개발, 이미지 업로드 파이프라인, AI 서버 연동 |
+| Backend | **정유현** | Weather API 연동, 방제 추천 로직, ERD 설계 |
 
 ---
 
-## 📋 개발 현황
+## 개발 현황
 
 - [x] 프로젝트 초기 설정
+- [x] Supabase 데이터소스 설정
+- [x] Flyway 마이그레이션 (V1 스키마)
+- [x] ERD 기반 Entity 구현 (9개 테이블)
+- [x] Spotless 코드 포맷팅 설정
 - [ ] 회원 인증 (JWT)
 - [ ] 이미지 업로드 및 AI 서버 연동
-- [ ] Weather API 연동
-- [ ] 위험도 계산 서비스
-- [ ] 방제 시점 추천 로직
-- [ ] 대시보드 API
-- [ ] 배치 기반 위험도 재계산
-- [ ] Redis 캐싱 적용
+- [ ] 기상청 API 연동
+- [ ] 진단 기록 / 캘린더 API
+- [ ] RAG 챗봇 API
+- [ ] Redis 캐싱 적용 (기상 데이터)
 - [ ] Docker 배포
 
 ---
