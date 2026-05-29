@@ -1,0 +1,135 @@
+package com.gdg.sdg.domain.chat.controller;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.gdg.sdg.domain.chat.dto.ChatMessageResponse;
+import com.gdg.sdg.domain.chat.dto.ChatSessionListResponse;
+import com.gdg.sdg.domain.chat.dto.ChatSessionResponse;
+import com.gdg.sdg.domain.chat.service.ChatService;
+import com.gdg.sdg.global.config.WebMvcConfig;
+import com.gdg.sdg.global.exception.EntityNotFoundException;
+import com.gdg.sdg.global.exception.ErrorCode;
+import com.gdg.sdg.global.exception.GlobalExceptionHandler;
+import com.gdg.sdg.global.resolver.CurrentUserIdResolver;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest(ChatController.class)
+@Import({CurrentUserIdResolver.class, WebMvcConfig.class, GlobalExceptionHandler.class})
+class ChatControllerTest {
+
+  @Autowired private MockMvc mockMvc;
+  @MockitoBean private ChatService chatService;
+
+  private static final UUID USER_ID = UUID.randomUUID();
+  private static final UUID SESSION_ID = UUID.randomUUID();
+
+  @Test
+  void createSession_returns201() throws Exception {
+    given(chatService.createSession(eq(USER_ID), any()))
+        .willReturn(
+            new ChatSessionResponse(
+                SESSION_ID, "free", null, null, LocalDateTime.now(), LocalDateTime.now()));
+
+    mockMvc
+        .perform(
+            post("/chat/sessions")
+                .header("X-User-Id", USER_ID.toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"type\":\"free\"}"))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.data.sessionId").value(SESSION_ID.toString()))
+        .andExpect(jsonPath("$.data.type").value("free"));
+  }
+
+  @Test
+  void createSession_withDiagnosis_returns201() throws Exception {
+    UUID diagnosisId = UUID.randomUUID();
+    given(chatService.createSession(eq(USER_ID), any()))
+        .willReturn(
+            new ChatSessionResponse(
+                SESSION_ID,
+                "diagnosis",
+                diagnosisId,
+                null,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    mockMvc
+        .perform(
+            post("/chat/sessions")
+                .header("X-User-Id", USER_ID.toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"diagnosisId\":\"" + diagnosisId + "\",\"type\":\"diagnosis\"}"))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.data.type").value("diagnosis"))
+        .andExpect(jsonPath("$.data.diagnosisId").value(diagnosisId.toString()));
+  }
+
+  @Test
+  void getSessions_returns200() throws Exception {
+    given(chatService.getSessions(USER_ID))
+        .willReturn(
+            List.of(
+                new ChatSessionListResponse(
+                    SESSION_ID, "free", null, "안녕하세요", LocalDateTime.now())));
+
+    mockMvc
+        .perform(get("/chat/sessions").header("X-User-Id", USER_ID.toString()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data[0].sessionId").value(SESSION_ID.toString()))
+        .andExpect(jsonPath("$.data[0].lastMessage").value("안녕하세요"));
+  }
+
+  @Test
+  void getMessages_returns200() throws Exception {
+    given(chatService.getMessages(USER_ID, SESSION_ID))
+        .willReturn(
+            List.of(
+                new ChatMessageResponse(
+                    UUID.randomUUID(), "ai", "안녕하세요!", true, "농촌진흥청", LocalDateTime.now())));
+
+    mockMvc
+        .perform(
+            get("/chat/sessions/{id}/messages", SESSION_ID).header("X-User-Id", USER_ID.toString()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data[0].role").value("ai"))
+        .andExpect(jsonPath("$.data[0].text").value("안녕하세요!"))
+        .andExpect(jsonPath("$.data[0].verified").value(true));
+  }
+
+  @Test
+  void getMessages_sessionNotFound_returns404() throws Exception {
+    given(chatService.getMessages(USER_ID, SESSION_ID))
+        .willThrow(new EntityNotFoundException(ErrorCode.CHAT_SESSION_NOT_FOUND));
+
+    mockMvc
+        .perform(
+            get("/chat/sessions/{id}/messages", SESSION_ID).header("X-User-Id", USER_ID.toString()))
+        .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void createSession_noHeader_returns401() throws Exception {
+    mockMvc
+        .perform(
+            post("/chat/sessions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"type\":\"free\"}"))
+        .andExpect(status().isUnauthorized());
+  }
+}
