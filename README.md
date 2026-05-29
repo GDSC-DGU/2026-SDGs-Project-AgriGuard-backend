@@ -258,6 +258,30 @@ SUPABASE_DB_PASSWORD=<database-password>
 ./gradlew bootRun
 ```
 
+### 환경별 설정
+
+| 환경 | 프로파일 | DB 연결 | Flyway | 포트 |
+|------|---------|---------|--------|------|
+| 로컬 개발 | `local` | Supabase (pooler) | 비활성화 | 8090 |
+| 통합 테스트 | `integration` | Testcontainers (Docker) | 활성화 | - |
+| 운영 | `prod` | Supabase (직접 연결) | 활성화 | 8080 |
+
+**로컬 개발** (`application-local.yaml`)
+- Flyway 비활성화: Supabase pooler URL은 DDL을 지원하지 않아 Flyway 실행 불가
+- 서버 포트 8090 사용
+- `.env`에 Supabase pooler 연결 정보 필요
+
+**통합 테스트**
+- Docker 필수: Testcontainers가 PostgreSQL 컨테이너(`pgvector/pgvector:pg16`)를 자동 생성
+- `@ServiceConnection`이 DB 연결을 Testcontainer로 자동 설정
+- Flyway가 V1, V2 마이그레이션을 컨테이너 DB에 실행
+- 실행: `./gradlew test`
+
+**운영**
+- Supabase 직접 연결 URL 필요 (IPv6 지원 환경)
+- 환경변수 `SUPABASE_DIRECT_URL`, `SUPABASE_DIRECT_USERNAME`, `SUPABASE_DIRECT_PASSWORD` 설정
+- Flyway가 앱 시작 시 마이그레이션 자동 실행
+
 ---
 
 ## 팀원
