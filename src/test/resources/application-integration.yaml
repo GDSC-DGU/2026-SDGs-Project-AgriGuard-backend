@@ -14,3 +14,8 @@ spring:
     baseline-on-migrate: true
     baseline-version: 0
     locations: classpath:db/migration
+
+jwt:
+  secret: test-secret-key-for-integration-tests-only-32chars
+  access-token-expiration: 900000
+  refresh-token-expiration: 604800000
