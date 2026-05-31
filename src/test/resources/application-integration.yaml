@@ -16,6 +16,6 @@ spring:
     locations: classpath:db/migration
 
 jwt:
-  secret: test-secret-key-for-integration-tests-only-32chars
+  secret: dGVzdC1zZWNyZXQta2V5LWZvci1pbnRlZ3JhdGlvbi10ZXN0aW5nLW9ubHk=
   access-token-expiration: 900000
   refresh-token-expiration: 604800000
