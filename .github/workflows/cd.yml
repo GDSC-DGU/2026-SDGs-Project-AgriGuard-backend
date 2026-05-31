@@ -9,20 +9,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
-    services:
-      redis:
-        image: redis:latest
-        ports:
-          - 6379:6379
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_DATABASE: test_db       # test.yml의 설정과 반드시 일치해야 함
-          MYSQL_ROOT_PASSWORD: test_password
-        ports:
-          - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
-
     steps:
       - uses: actions/checkout@v4
 

@@ -1,4 +1,7 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
+
   profiles:
     active: local
 
@@ -38,6 +41,15 @@ spring:
     url: ${SUPABASE_DIRECT_URL:${SUPABASE_DB_URL:jdbc:postgresql://localhost:5432/postgres}}
     username: ${SUPABASE_DIRECT_USERNAME:${SUPABASE_DB_USERNAME:postgres}}
     password: ${SUPABASE_DIRECT_PASSWORD:${SUPABASE_DB_PASSWORD:postgres}}
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-expiration: 900000      # 15분 (ms)
+  refresh-token-expiration: 604800000  # 7일 (ms)
+
+app:
+  cookie:
+    secure: true
 
 scheduling:
   weather-cleanup:

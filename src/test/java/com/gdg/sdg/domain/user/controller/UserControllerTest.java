@@ -18,7 +18,9 @@ import com.gdg.sdg.global.exception.EntityNotFoundException;
 import com.gdg.sdg.global.exception.ErrorCode;
 import com.gdg.sdg.global.exception.GlobalExceptionHandler;
 import com.gdg.sdg.global.exception.InvalidPasswordException;
+import com.gdg.sdg.global.jwt.JwtProvider;
 import com.gdg.sdg.global.resolver.CurrentUserIdResolver;
+import com.gdg.sdg.global.security.CustomUserDetailsService;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -26,15 +28,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(UserController.class)
 @Import({CurrentUserIdResolver.class, WebMvcConfig.class, GlobalExceptionHandler.class})
+@WithMockUser
 class UserControllerTest {
 
   @Autowired private MockMvc mockMvc;
   @MockitoBean private UserService userService;
+  @MockitoBean private JwtProvider jwtProvider;
+  @MockitoBean private CustomUserDetailsService userDetailsService;
 
   private static final UUID USER_ID = UUID.randomUUID();
 

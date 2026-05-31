@@ -7,18 +7,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.gdg.sdg.domain.crop.dto.CropResponse;
 import com.gdg.sdg.domain.crop.service.CropService;
+import com.gdg.sdg.global.jwt.JwtProvider;
+import com.gdg.sdg.global.security.CustomUserDetailsService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(CropController.class)
+@WithMockUser
 class CropControllerTest {
 
   @Autowired private MockMvc mockMvc;
   @MockitoBean private CropService cropService;
+  @MockitoBean private JwtProvider jwtProvider;
+  @MockitoBean private CustomUserDetailsService userDetailsService;
 
   @Test
   void getAllCrops_returns200WithList() throws Exception {
