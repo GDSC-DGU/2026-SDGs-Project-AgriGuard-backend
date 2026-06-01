@@ -4,7 +4,7 @@
 
 ## API 구현 현황
 
-> 전체 24개 엔드포인트 중 **18개 구현 완료** (75%)
+> 전체 25개 엔드포인트 중 **19개 구현 완료** (76%)
 
 | # | 도메인 | Method | URL | 설명 | 구현 | 비고 |
 |---|--------|--------|-----|------|:----:|------|
@@ -32,7 +32,7 @@
 | 22 | 챗봇 | `POST` | `/chat/sessions` | 채팅 세션 생성 | O | |
 | 23 | 챗봇 | `GET` | `/chat/sessions` | 세션 목록 조회 | O | |
 | 24 | 챗봇 | `GET` | `/chat/sessions/{id}/messages` | 채팅 이력 조회 | O | |
-| 25 | 챗봇 | `POST` | `/chat/sessions/{id}/messages` | 메시지 전송 | | RAG 챗봇 연동 필요 |
+| 25 | 챗봇 | `POST` | `/chat/sessions/{id}/messages` | 메시지 전송 | O | AI 응답 생성은 추후 연동 |
 
 ### 미구현 사유 요약
 
@@ -41,7 +41,7 @@
 | 인증 | 4개 | JWT 토큰 발급/검증 로직 필요 |
 | 진단 | 1개 | AI 진단 모델(이미지 분석) 외부 연동 필요 |
 | 기상 | 1개 | 기상청 단기예보 API 외부 연동 필요 |
-| 챗봇 | 1개 | RAG 기반 챗봇 응답 생성 외부 연동 필요 |
+| 챗봇 | 0개 | 메시지 전송 구현 완료 (AI 응답 생성은 추후 연동) |
 
 ---
 
@@ -396,6 +396,13 @@ Query Parameters: `cropId`, `severity`, `treatmentStatus`, `startDate`, `endDate
         "temperature": 22.0,
         "humidity": 78,
         "precipitation": 3.0
+      },
+      "description": "잎과 열매에 갈색 반점이 형성되며, 즉시 방제가 필요합니다.",
+      "lesionArea": {
+        "x": 30.0,
+        "y": 25.0,
+        "w": 38.0,
+        "h": 32.0
       }
     }
   ],
@@ -423,6 +430,7 @@ Query Parameters: `cropId`, `severity`, `treatmentStatus`, `startDate`, `endDate
   "cropName": "고추",
   "imageUrl": "...",
   "location": "경기도 이천시",
+  "severity": "심각",
   "treatmentStatus": "방제 필요",
   "diagnosedAt": "2026-05-15T19:30:00+09:00",
   "weather": {
@@ -575,6 +583,8 @@ Query Parameters: `year=2026&month=5`
   {
     "date": "2026-05-15",
     "count": 2,
+    "mildCount": 0,
+    "moderateCount": 1,
     "severeCount": 1,
     "treatmentRequiredCount": 1
   }
@@ -599,7 +609,10 @@ Path Parameter: `2026-05-15`
     "id": 101,
     "cropName": "고추",
     "diseaseName": "탄저병",
-    "severity": "심각"
+    "severity": "심각",
+    "imageUrl": "https://storage.example.com/diagnoses/101.jpg",
+    "confidence": 92.50,
+    "location": "경기도 이천시"
   }
 ]
 ```
@@ -702,6 +715,7 @@ Path Parameters: `city=서울특별시`, `district=강남구`
     "sessionId": "sess-001",
     "type": "diagnosis",
     "diagnosisId": 101,
+    "title": "고추 탄저병 상담",
     "lastMessage": "탄저병이면 당장 약을...",
     "updatedAt": "2026-05-16T10:33:00+09:00"
   },
@@ -709,6 +723,7 @@ Path Parameters: `city=서울특별시`, `district=강남구`
     "sessionId": "sess-002",
     "type": "free",
     "diagnosisId": null,
+    "title": "고추 재배 질문",
     "lastMessage": "고추 재배 시 주의사항은...",
     "updatedAt": "2026-05-15T14:20:00+09:00"
   }

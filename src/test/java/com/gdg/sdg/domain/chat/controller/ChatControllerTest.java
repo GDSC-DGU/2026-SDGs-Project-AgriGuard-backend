@@ -86,7 +86,7 @@ class ChatControllerTest {
         .willReturn(
             List.of(
                 new ChatSessionListResponse(
-                    SESSION_ID, "free", null, "안녕하세요", LocalDateTime.now())));
+                    SESSION_ID, "free", null, "자유 상담", "안녕하세요", LocalDateTime.now())));
 
     mockMvc
         .perform(get("/chat/sessions").header("X-User-Id", USER_ID.toString()))
@@ -121,6 +121,51 @@ class ChatControllerTest {
         .perform(
             get("/chat/sessions/{id}/messages", SESSION_ID).header("X-User-Id", USER_ID.toString()))
         .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void sendMessage_returns201() throws Exception {
+    UUID messageId = UUID.randomUUID();
+    given(chatService.sendMessage(eq(USER_ID), eq(SESSION_ID), any()))
+        .willReturn(
+            new ChatMessageResponse(
+                messageId, "user", "탄저병이면 당장 약을 써야 하나요?", false, null, LocalDateTime.now()));
+
+    mockMvc
+        .perform(
+            post("/chat/sessions/{id}/messages", SESSION_ID)
+                .header("X-User-Id", USER_ID.toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"message\":\"탄저병이면 당장 약을 써야 하나요?\"}"))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.data.id").value(messageId.toString()))
+        .andExpect(jsonPath("$.data.role").value("user"))
+        .andExpect(jsonPath("$.data.text").value("탄저병이면 당장 약을 써야 하나요?"));
+  }
+
+  @Test
+  void sendMessage_sessionNotFound_returns404() throws Exception {
+    given(chatService.sendMessage(eq(USER_ID), eq(SESSION_ID), any()))
+        .willThrow(new EntityNotFoundException(ErrorCode.CHAT_SESSION_NOT_FOUND));
+
+    mockMvc
+        .perform(
+            post("/chat/sessions/{id}/messages", SESSION_ID)
+                .header("X-User-Id", USER_ID.toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"message\":\"테스트\"}"))
+        .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void sendMessage_emptyMessage_returns400() throws Exception {
+    mockMvc
+        .perform(
+            post("/chat/sessions/{id}/messages", SESSION_ID)
+                .header("X-User-Id", USER_ID.toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"message\":\"\"}"))
+        .andExpect(status().isBadRequest());
   }
 
   @Test

@@ -15,7 +15,9 @@ public record DiagnosisListResponse(
     String severity,
     String treatmentStatus,
     LocalDateTime diagnosedAt,
-    WeatherInfo weather) {
+    WeatherInfo weather,
+    String description,
+    LesionArea lesionArea) {
 
   public static DiagnosisListResponse from(Diagnosis diagnosis, DiagnosisResult topResult) {
     return new DiagnosisListResponse(
@@ -27,6 +29,8 @@ public record DiagnosisListResponse(
         diagnosis.getPrimarySeverity(),
         diagnosis.getTreatmentStatus(),
         diagnosis.getDiagnosedAt(),
-        WeatherInfo.from(diagnosis));
+        WeatherInfo.from(diagnosis),
+        topResult != null ? topResult.getDescription() : null,
+        topResult != null ? LesionArea.from(topResult) : null);
   }
 }
