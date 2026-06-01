@@ -50,7 +50,9 @@ class DiagnosisControllerTest {
             "심각",
             "방제 필요",
             LocalDateTime.of(2026, 5, 15, 19, 30),
-            new WeatherInfo(new BigDecimal("22.0"), 78, new BigDecimal("3.0")));
+            new WeatherInfo(new BigDecimal("22.0"), 78, new BigDecimal("3.0")),
+            "탄저병 설명",
+            null);
     given(
             diagnosisService.getDiagnoses(
                 eq(USER_ID), any(), any(), any(), any(), any(), anyInt(), anyInt()))
@@ -83,6 +85,7 @@ class DiagnosisControllerTest {
             "고추",
             "http://img.jpg",
             "경기도 이천시",
+            "심각",
             "방제 필요",
             LocalDateTime.of(2026, 5, 15, 19, 30),
             new WeatherInfo(new BigDecimal("22.0"), 78, new BigDecimal("3.0")),

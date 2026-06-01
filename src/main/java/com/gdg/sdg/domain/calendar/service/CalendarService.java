@@ -44,11 +44,16 @@ public class CalendarService {
               LocalDate date = entry.getKey();
               List<Diagnosis> dayDiagnoses = entry.getValue();
               long count = dayDiagnoses.size();
+              long mildCount =
+                  dayDiagnoses.stream().filter(d -> "경미".equals(d.getPrimarySeverity())).count();
+              long moderateCount =
+                  dayDiagnoses.stream().filter(d -> "보통".equals(d.getPrimarySeverity())).count();
               long severeCount =
                   dayDiagnoses.stream().filter(d -> "심각".equals(d.getPrimarySeverity())).count();
               long treatmentRequiredCount =
                   dayDiagnoses.stream().filter(d -> "방제 필요".equals(d.getTreatmentStatus())).count();
-              return new CalendarDayResponse(date, count, severeCount, treatmentRequiredCount);
+              return new CalendarDayResponse(
+                  date, count, mildCount, moderateCount, severeCount, treatmentRequiredCount);
             })
         .toList();
   }
