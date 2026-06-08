@@ -5,16 +5,14 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.utility.DockerImageName;
 
 @SpringBootTest
 @ActiveProfiles("integration")
 public abstract class BaseIntegrationTest {
 
   static final PostgreSQLContainer<?> postgres =
-      new PostgreSQLContainer<>(
-              DockerImageName.parse("pgvector/pgvector:pg16").asCompatibleSubstituteFor("postgres"))
-          .withDatabaseName("sdg_test");
+          new PostgreSQLContainer<>("postgres:15")
+                  .withDatabaseName("sdg_test");
 
   static {
     postgres.start();
