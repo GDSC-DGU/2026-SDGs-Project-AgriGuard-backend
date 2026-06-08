@@ -14,11 +14,3 @@ spring:
     baseline-on-migrate: true
     baseline-version: 0
     locations: classpath:db/migration
-    url: ""
-    username: ""
-    password: ""
-
-jwt:
-  secret: dGVzdC1zZWNyZXQta2V5LWZvci1pbnRlZ3JhdGlvbi10ZXN0aW5nLW9ubHk=
-  access-token-expiration: 900000
-  refresh-token-expiration: 604800000
