@@ -1,5 +1,6 @@
 package com.gdg.sdg.domain.chat.controller;
 
+import com.gdg.sdg.domain.chat.dto.ChatMessageRequest;
 import com.gdg.sdg.domain.chat.dto.ChatMessageResponse;
 import com.gdg.sdg.domain.chat.dto.ChatSessionCreateRequest;
 import com.gdg.sdg.domain.chat.dto.ChatSessionListResponse;
@@ -7,6 +8,7 @@ import com.gdg.sdg.domain.chat.dto.ChatSessionResponse;
 import com.gdg.sdg.domain.chat.service.ChatService;
 import com.gdg.sdg.global.common.ApiResponse;
 import com.gdg.sdg.global.resolver.CurrentUserId;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -38,5 +40,14 @@ public class ChatController {
   public ResponseEntity<ApiResponse<List<ChatMessageResponse>>> getMessages(
       @CurrentUserId UUID userId, @PathVariable UUID sessionId) {
     return ResponseEntity.ok(ApiResponse.ok(chatService.getMessages(userId, sessionId)));
+  }
+
+  @PostMapping("/sessions/{sessionId}/messages")
+  public ResponseEntity<ApiResponse<ChatMessageResponse>> sendMessage(
+      @CurrentUserId UUID userId,
+      @PathVariable UUID sessionId,
+      @Valid @RequestBody ChatMessageRequest request) {
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(ApiResponse.ok(chatService.sendMessage(userId, sessionId, request)));
   }
 }

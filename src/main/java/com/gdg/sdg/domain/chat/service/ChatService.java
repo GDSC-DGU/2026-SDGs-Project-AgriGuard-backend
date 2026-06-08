@@ -1,9 +1,11 @@
 package com.gdg.sdg.domain.chat.service;
 
+import com.gdg.sdg.domain.chat.dto.ChatMessageRequest;
 import com.gdg.sdg.domain.chat.dto.ChatMessageResponse;
 import com.gdg.sdg.domain.chat.dto.ChatSessionCreateRequest;
 import com.gdg.sdg.domain.chat.dto.ChatSessionListResponse;
 import com.gdg.sdg.domain.chat.dto.ChatSessionResponse;
+import com.gdg.sdg.domain.chat.entity.ChatMessage;
 import com.gdg.sdg.domain.chat.entity.ChatSession;
 import com.gdg.sdg.domain.chat.repository.ChatMessageRepository;
 import com.gdg.sdg.domain.chat.repository.ChatSessionRepository;
@@ -73,5 +75,26 @@ public class ChatService {
     return chatMessageRepository.findBySessionIdOrderByCreatedAtAsc(sessionId).stream()
         .map(ChatMessageResponse::from)
         .toList();
+  }
+
+  @Transactional
+  public ChatMessageResponse sendMessage(UUID userId, UUID sessionId, ChatMessageRequest request) {
+    ChatSession session =
+        chatSessionRepository
+            .findByIdAndUserId(sessionId, userId)
+            .orElseThrow(() -> new EntityNotFoundException(ErrorCode.CHAT_SESSION_NOT_FOUND));
+
+    ChatMessage userMessage =
+        ChatMessage.builder()
+            .session(session)
+            .role("user")
+            .text(request.message())
+            .verified(false)
+            .build();
+    chatMessageRepository.save(userMessage);
+
+    chatSessionRepository.updateLastMessage(sessionId, request.message());
+
+    return ChatMessageResponse.from(userMessage);
   }
 }

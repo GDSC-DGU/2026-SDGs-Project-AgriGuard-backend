@@ -13,6 +13,7 @@ import com.gdg.sdg.global.exception.GlobalExceptionHandler;
 import com.gdg.sdg.global.jwt.JwtProvider;
 import com.gdg.sdg.global.resolver.CurrentUserIdResolver;
 import com.gdg.sdg.global.security.CustomUserDetailsService;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -39,7 +40,7 @@ class CalendarControllerTest {
   @Test
   void getMonthlyCalendar_returns200() throws Exception {
     given(calendarService.getMonthlyCalendar(USER_ID, 2026, 5))
-        .willReturn(List.of(new CalendarDayResponse(LocalDate.of(2026, 5, 15), 2, 1, 1)));
+        .willReturn(List.of(new CalendarDayResponse(LocalDate.of(2026, 5, 15), 2, 0, 1, 1, 1)));
 
     mockMvc
         .perform(
@@ -56,7 +57,16 @@ class CalendarControllerTest {
   @Test
   void getDiagnosesByDate_returns200() throws Exception {
     given(calendarService.getDiagnosesByDate(USER_ID, LocalDate.of(2026, 5, 15)))
-        .willReturn(List.of(new CalendarDiagnosisResponse(UUID.randomUUID(), "고추", "탄저병", "심각")));
+        .willReturn(
+            List.of(
+                new CalendarDiagnosisResponse(
+                    UUID.randomUUID(),
+                    "고추",
+                    "탄저병",
+                    "심각",
+                    "http://img.jpg",
+                    new BigDecimal("92.50"),
+                    "경기도 이천시")));
 
     mockMvc
         .perform(
