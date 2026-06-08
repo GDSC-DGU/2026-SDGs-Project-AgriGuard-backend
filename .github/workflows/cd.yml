@@ -1,23 +1,36 @@
 name: CI/CD Pipeline
-
 on:
   push:
     branches: [main, develop]
   pull_request:
-
 jobs:
   test:
     runs-on: ubuntu-latest
-
+    services:
+      redis:
+        image: redis:latest
+        ports:
+          - 6379:6379
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: sdg
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
-
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           java-version: "21"
           distribution: "temurin"
-
       - name: Cache Gradle packages
         uses: actions/cache@v4
         with:
@@ -27,16 +40,16 @@ jobs:
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
-
       - name: Make gradlew executable
         run: chmod +x ./gradlew
-
       - name: Run tests
         run: ./gradlew test
-
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/sdg
+          SPRING_DATASOURCE_USERNAME: postgres
+          SPRING_DATASOURCE_PASSWORD: password
       - name: Check formatting
         run: ./gradlew spotlessCheck
-
       - name: Run contract tests
         run: |
           if [ -d "src/contractTest/resources/contracts" ] && [ "$(find src/contractTest/resources/contracts -name "*.groovy" -o -name "*.yml" -o -name "*.yaml" | wc -l)" -gt 0 ]; then
@@ -45,51 +58,11 @@ jobs:
           else
             echo "No contract files found, skipping contract tests..."
           fi
-
       - name: Build application
         run: ./gradlew build -x test -x spotlessCheck
-
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: test-results
           path: build/reports/tests/test/
-
-  # security-scan:
-  #   runs-on: ubuntu-latest
-  #   if: github.event_name == 'pull_request'
-  #
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #
-  #     - name: Set up JDK 21
-  #       uses: actions/setup-java@v4
-  #       with:
-  #         java-version: "21"
-  #         distribution: "temurin"
-  #
-  #     - name: Cache Gradle packages
-  #       uses: actions/cache@v4
-  #       with:
-  #         path: |
-  #           ~/.gradle/caches
-  #           ~/.gradle/wrapper
-  #         key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-  #         restore-keys: |
-  #           ${{ runner.os }}-gradle-
-  #
-  #     - name: Make gradlew executable
-  #       run: chmod +x ./gradlew
-  #
-  #     - name: Run OWASP Dependency Check
-  #       env:
-  #         NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-  #       run: ./gradlew dependencyCheckAnalyze
-  #
-  #     - name: Upload security scan results
-  #       uses: actions/upload-artifact@v4
-  #       if: always()
-  #       with:
-  #         name: security-scan-results
-  #         path: build/reports/dependency-check/
