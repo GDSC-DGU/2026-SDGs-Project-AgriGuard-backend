@@ -14,9 +14,12 @@ public enum ErrorCode {
   // Auth
   UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "A001", "인증이 필요합니다."),
   INVALID_PASSWORD(HttpStatus.BAD_REQUEST, "A002", "비밀번호가 일치하지 않습니다."),
+  INVALID_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "A003", "유효하지 않은 리프레시 토큰입니다."),
+  EXPIRED_REFRESH_TOKEN(HttpStatus.UNAUTHORIZED, "A004", "만료된 리프레시 토큰입니다."),
 
   // User
   USER_NOT_FOUND(HttpStatus.NOT_FOUND, "U001", "사용자를 찾을 수 없습니다."),
+  DUPLICATE_EMAIL(HttpStatus.CONFLICT, "U002", "이미 존재하는 이메일입니다."),
 
   // Crop
   CROP_NOT_FOUND(HttpStatus.NOT_FOUND, "CR001", "작물을 찾을 수 없습니다."),

@@ -10,7 +10,9 @@ import com.gdg.sdg.domain.calendar.dto.CalendarDiagnosisResponse;
 import com.gdg.sdg.domain.calendar.service.CalendarService;
 import com.gdg.sdg.global.config.WebMvcConfig;
 import com.gdg.sdg.global.exception.GlobalExceptionHandler;
+import com.gdg.sdg.global.jwt.JwtProvider;
 import com.gdg.sdg.global.resolver.CurrentUserIdResolver;
+import com.gdg.sdg.global.security.CustomUserDetailsService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -19,15 +21,19 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(CalendarController.class)
 @Import({CurrentUserIdResolver.class, WebMvcConfig.class, GlobalExceptionHandler.class})
+@WithMockUser
 class CalendarControllerTest {
 
   @Autowired private MockMvc mockMvc;
   @MockitoBean private CalendarService calendarService;
+  @MockitoBean private JwtProvider jwtProvider;
+  @MockitoBean private CustomUserDetailsService userDetailsService;
 
   private static final UUID USER_ID = UUID.randomUUID();
 
