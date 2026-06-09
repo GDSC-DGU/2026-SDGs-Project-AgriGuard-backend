@@ -4,14 +4,14 @@
 
 ## API 구현 현황
 
-> 전체 25개 엔드포인트 중 **19개 구현 완료** (76%)
+> 전체 25개 엔드포인트 중 **23개 구현 완료** (92%)
 
 | # | 도메인 | Method | URL | 설명 | 구현 | 비고 |
 |---|--------|--------|-----|------|:----:|------|
-| 1 | 인증 | `POST` | `/auth/signup` | 회원가입 | | JWT 연동 필요 |
-| 2 | 인증 | `POST` | `/auth/login` | 로그인 | | JWT 연동 필요 |
-| 3 | 인증 | `POST` | `/auth/logout` | 로그아웃 | | JWT 연동 필요 |
-| 4 | 인증 | `POST` | `/auth/refresh` | 토큰 재발급 | | JWT 연동 필요 |
+| 1 | 인증 | `POST` | `/auth/signup` | 회원가입 | O | refreshToken은 HttpOnly Cookie로 전달 |
+| 2 | 인증 | `POST` | `/auth/login` | 로그인 | O | accessToken만 Body, refreshToken은 쿠키 |
+| 3 | 인증 | `POST` | `/auth/logout` | 로그아웃 | O | 204 No Content 반환 |
+| 4 | 인증 | `POST` | `/auth/refresh` | 토큰 재발급 | O | refreshToken 쿠키에서 읽고 쿠키로 재발급 |
 | 5 | 사용자 | `GET` | `/users/mypage` | 내 정보 조회 | O | |
 | 6 | 사용자 | `PATCH` | `/users/mypage` | 내 정보 수정 | O | |
 | 7 | 사용자 | `PATCH` | `/users/password` | 비밀번호 변경 | O | |
@@ -38,7 +38,6 @@
 
 | 도메인 | 미구현 엔드포인트 수 | 사유 |
 |--------|:-------------------:|------|
-| 인증 | 4개 | JWT 토큰 발급/검증 로직 필요 |
 | 진단 | 1개 | AI 진단 모델(이미지 분석) 외부 연동 필요 |
 | 기상 | 1개 | 기상청 단기예보 API 외부 연동 필요 |
 | 챗봇 | 0개 | 메시지 전송 구현 완료 (AI 응답 생성은 추후 연동) |
