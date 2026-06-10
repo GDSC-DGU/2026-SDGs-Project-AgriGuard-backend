@@ -37,9 +37,6 @@ public class CurrentUserIdResolver implements HandlerMethodArgumentResolver {
       throw new UnauthorizedException();
     }
     String email = auth.getName();
-    return userRepository
-        .findByEmail(email)
-        .orElseThrow(UnauthorizedException::new)
-        .getId();
+    return userRepository.findByEmail(email).orElseThrow(UnauthorizedException::new).getId();
   }
 }

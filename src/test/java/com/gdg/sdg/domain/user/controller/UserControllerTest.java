@@ -182,8 +182,6 @@ class UserControllerTest {
     given(userService.getMyPage(USER_ID))
         .willThrow(new EntityNotFoundException(ErrorCode.USER_NOT_FOUND));
 
-    mockMvc
-        .perform(get("/users/mypage"))
-        .andExpect(status().isNotFound());
+    mockMvc.perform(get("/users/mypage")).andExpect(status().isNotFound());
   }
 }

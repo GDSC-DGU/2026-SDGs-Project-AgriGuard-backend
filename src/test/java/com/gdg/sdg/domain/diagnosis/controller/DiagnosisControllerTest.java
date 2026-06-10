@@ -129,9 +129,7 @@ class DiagnosisControllerTest {
     given(diagnosisService.getDiagnosisDetail(USER_ID, DIAGNOSIS_ID))
         .willThrow(new EntityNotFoundException(ErrorCode.DIAGNOSIS_NOT_FOUND));
 
-    mockMvc
-        .perform(get("/diagnoses/{id}", DIAGNOSIS_ID))
-        .andExpect(status().isNotFound());
+    mockMvc.perform(get("/diagnoses/{id}", DIAGNOSIS_ID)).andExpect(status().isNotFound());
   }
 
   @Test
