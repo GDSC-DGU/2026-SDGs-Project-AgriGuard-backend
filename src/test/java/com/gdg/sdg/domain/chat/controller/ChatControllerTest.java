@@ -12,6 +12,8 @@ import com.gdg.sdg.domain.chat.dto.ChatMessageResponse;
 import com.gdg.sdg.domain.chat.dto.ChatSessionListResponse;
 import com.gdg.sdg.domain.chat.dto.ChatSessionResponse;
 import com.gdg.sdg.domain.chat.service.ChatService;
+import com.gdg.sdg.domain.user.entity.User;
+import com.gdg.sdg.domain.user.repository.UserRepository;
 import com.gdg.sdg.global.config.WebMvcConfig;
 import com.gdg.sdg.global.exception.EntityNotFoundException;
 import com.gdg.sdg.global.exception.ErrorCode;
@@ -21,12 +23,15 @@ import com.gdg.sdg.global.resolver.CurrentUserIdResolver;
 import com.gdg.sdg.global.security.CustomUserDetailsService;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -40,9 +45,23 @@ class ChatControllerTest {
   @MockitoBean private ChatService chatService;
   @MockitoBean private JwtProvider jwtProvider;
   @MockitoBean private CustomUserDetailsService userDetailsService;
+  @MockitoBean private UserRepository userRepository;
 
   private static final UUID USER_ID = UUID.randomUUID();
   private static final UUID SESSION_ID = UUID.randomUUID();
+
+  @BeforeEach
+  void setUp() {
+    given(userRepository.findByEmail(any()))
+        .willReturn(
+            Optional.of(
+                User.builder()
+                    .id(USER_ID)
+                    .email("user")
+                    .passwordHash("hash")
+                    .name("test")
+                    .build()));
+  }
 
   @Test
   void createSession_returns201() throws Exception {
@@ -54,7 +73,6 @@ class ChatControllerTest {
     mockMvc
         .perform(
             post("/chat/sessions")
-                .header("X-User-Id", USER_ID.toString())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"type\":\"free\"}"))
         .andExpect(status().isCreated())
@@ -78,7 +96,6 @@ class ChatControllerTest {
     mockMvc
         .perform(
             post("/chat/sessions")
-                .header("X-User-Id", USER_ID.toString())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"diagnosisId\":\"" + diagnosisId + "\",\"type\":\"diagnosis\"}"))
         .andExpect(status().isCreated())
@@ -95,7 +112,7 @@ class ChatControllerTest {
                     SESSION_ID, "free", null, "자유 상담", "안녕하세요", LocalDateTime.now())));
 
     mockMvc
-        .perform(get("/chat/sessions").header("X-User-Id", USER_ID.toString()))
+        .perform(get("/chat/sessions"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data[0].sessionId").value(SESSION_ID.toString()))
         .andExpect(jsonPath("$.data[0].lastMessage").value("안녕하세요"));
@@ -110,8 +127,7 @@ class ChatControllerTest {
                     UUID.randomUUID(), "ai", "안녕하세요!", true, "농촌진흥청", LocalDateTime.now())));
 
     mockMvc
-        .perform(
-            get("/chat/sessions/{id}/messages", SESSION_ID).header("X-User-Id", USER_ID.toString()))
+        .perform(get("/chat/sessions/{id}/messages", SESSION_ID))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data[0].role").value("ai"))
         .andExpect(jsonPath("$.data[0].text").value("안녕하세요!"))
@@ -124,8 +140,7 @@ class ChatControllerTest {
         .willThrow(new EntityNotFoundException(ErrorCode.CHAT_SESSION_NOT_FOUND));
 
     mockMvc
-        .perform(
-            get("/chat/sessions/{id}/messages", SESSION_ID).header("X-User-Id", USER_ID.toString()))
+        .perform(get("/chat/sessions/{id}/messages", SESSION_ID))
         .andExpect(status().isNotFound());
   }
 
@@ -140,7 +155,6 @@ class ChatControllerTest {
     mockMvc
         .perform(
             post("/chat/sessions/{id}/messages", SESSION_ID)
-                .header("X-User-Id", USER_ID.toString())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"message\":\"탄저병이면 당장 약을 써야 하나요?\"}"))
         .andExpect(status().isCreated())
@@ -157,7 +171,6 @@ class ChatControllerTest {
     mockMvc
         .perform(
             post("/chat/sessions/{id}/messages", SESSION_ID)
-                .header("X-User-Id", USER_ID.toString())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"message\":\"테스트\"}"))
         .andExpect(status().isNotFound());
@@ -168,13 +181,13 @@ class ChatControllerTest {
     mockMvc
         .perform(
             post("/chat/sessions/{id}/messages", SESSION_ID)
-                .header("X-User-Id", USER_ID.toString())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"message\":\"\"}"))
         .andExpect(status().isBadRequest());
   }
 
   @Test
+  @WithAnonymousUser
   void createSession_noHeader_returns401() throws Exception {
     mockMvc
         .perform(
