@@ -11,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.gdg.sdg.domain.diagnosis.dto.*;
 import com.gdg.sdg.domain.diagnosis.service.DiagnosisService;
+import com.gdg.sdg.domain.user.entity.User;
+import com.gdg.sdg.domain.user.repository.UserRepository;
 import com.gdg.sdg.global.config.WebMvcConfig;
 import com.gdg.sdg.global.exception.EntityNotFoundException;
 import com.gdg.sdg.global.exception.ErrorCode;
@@ -21,7 +23,9 @@ import com.gdg.sdg.global.security.CustomUserDetailsService;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -40,9 +44,23 @@ class DiagnosisControllerTest {
   @MockitoBean private DiagnosisService diagnosisService;
   @MockitoBean private JwtProvider jwtProvider;
   @MockitoBean private CustomUserDetailsService userDetailsService;
+  @MockitoBean private UserRepository userRepository;
 
   private static final UUID USER_ID = UUID.randomUUID();
   private static final UUID DIAGNOSIS_ID = UUID.randomUUID();
+
+  @BeforeEach
+  void setUp() {
+    given(userRepository.findByEmail(any()))
+        .willReturn(
+            Optional.of(
+                User.builder()
+                    .id(USER_ID)
+                    .email("user")
+                    .passwordHash("hash")
+                    .name("test")
+                    .build()));
+  }
 
   @Test
   void getDiagnoses_returns200() throws Exception {
@@ -65,7 +83,7 @@ class DiagnosisControllerTest {
         .willReturn(new DiagnosisPageResponse(List.of(item), 0, 20, 1));
 
     mockMvc
-        .perform(get("/diagnoses").header("X-User-Id", USER_ID.toString()))
+        .perform(get("/diagnoses"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.content[0].cropName").value("고추"))
         .andExpect(jsonPath("$.data.totalElements").value(1));
@@ -99,7 +117,7 @@ class DiagnosisControllerTest {
     given(diagnosisService.getDiagnosisDetail(USER_ID, DIAGNOSIS_ID)).willReturn(detail);
 
     mockMvc
-        .perform(get("/diagnoses/{id}", DIAGNOSIS_ID).header("X-User-Id", USER_ID.toString()))
+        .perform(get("/diagnoses/{id}", DIAGNOSIS_ID))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data.cropName").value("고추"))
         .andExpect(jsonPath("$.data.results[0].diseaseName").value("Anthracnose"))
@@ -111,9 +129,7 @@ class DiagnosisControllerTest {
     given(diagnosisService.getDiagnosisDetail(USER_ID, DIAGNOSIS_ID))
         .willThrow(new EntityNotFoundException(ErrorCode.DIAGNOSIS_NOT_FOUND));
 
-    mockMvc
-        .perform(get("/diagnoses/{id}", DIAGNOSIS_ID).header("X-User-Id", USER_ID.toString()))
-        .andExpect(status().isNotFound());
+    mockMvc.perform(get("/diagnoses/{id}", DIAGNOSIS_ID)).andExpect(status().isNotFound());
   }
 
   @Test
@@ -123,7 +139,6 @@ class DiagnosisControllerTest {
     mockMvc
         .perform(
             patch("/diagnoses/{id}/treatment-status", DIAGNOSIS_ID)
-                .header("X-User-Id", USER_ID.toString())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"treatmentStatus\":\"방제 완료\"}"))
         .andExpect(status().isOk())
@@ -139,7 +154,6 @@ class DiagnosisControllerTest {
     mockMvc
         .perform(
             patch("/diagnoses/{id}/treatment-status", DIAGNOSIS_ID)
-                .header("X-User-Id", USER_ID.toString())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"treatmentStatus\":\"방제 완료\"}"))
         .andExpect(status().isNotFound());
@@ -158,9 +172,7 @@ class DiagnosisControllerTest {
     given(diagnosisService.getSimilarCases(USER_ID, DIAGNOSIS_ID)).willReturn(List.of(similar));
 
     mockMvc
-        .perform(
-            get("/diagnoses/{id}/similar-cases", DIAGNOSIS_ID)
-                .header("X-User-Id", USER_ID.toString()))
+        .perform(get("/diagnoses/{id}/similar-cases", DIAGNOSIS_ID))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data[0].cropName").value("고추"))
         .andExpect(jsonPath("$.data[0].location").value("경기 여주시"));
@@ -172,10 +184,7 @@ class DiagnosisControllerTest {
         .willReturn(List.of(new MonthlyStatsResponse(5, 3, 1, 2)));
 
     mockMvc
-        .perform(
-            get("/diagnoses/stats/monthly")
-                .header("X-User-Id", USER_ID.toString())
-                .param("year", "2026"))
+        .perform(get("/diagnoses/stats/monthly").param("year", "2026"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.data[0].month").value(5))
         .andExpect(jsonPath("$.data[0].totalCount").value(3));

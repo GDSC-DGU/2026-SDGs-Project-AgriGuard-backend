@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.gdg.sdg.domain.crop.dto.CropResponse;
 import com.gdg.sdg.domain.crop.service.CropService;
+import com.gdg.sdg.domain.user.repository.UserRepository;
 import com.gdg.sdg.global.jwt.JwtProvider;
 import com.gdg.sdg.global.security.CustomUserDetailsService;
 import java.util.List;
@@ -25,6 +26,7 @@ class CropControllerTest {
   @MockitoBean private CropService cropService;
   @MockitoBean private JwtProvider jwtProvider;
   @MockitoBean private CustomUserDetailsService userDetailsService;
+  @MockitoBean private UserRepository userRepository;
 
   @Test
   void getAllCrops_returns200WithList() throws Exception {
