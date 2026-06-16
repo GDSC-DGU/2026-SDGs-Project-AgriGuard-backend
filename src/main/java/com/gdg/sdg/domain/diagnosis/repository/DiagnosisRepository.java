@@ -41,8 +41,8 @@ public interface DiagnosisRepository extends JpaRepository<Diagnosis, UUID> {
           AND (:cropId IS NULL OR d.crop.id = :cropId)
           AND (:severity IS NULL OR d.primarySeverity = :severity)
           AND (:treatmentStatus IS NULL OR d.treatmentStatus = :treatmentStatus)
-          AND (:startDate IS NULL OR d.diagnosedAt >= :startDate)
-          AND (:endDate IS NULL OR d.diagnosedAt <= :endDate)
+          AND d.diagnosedAt >= :startDate
+          AND d.diagnosedAt <= :endDate
           ORDER BY d.diagnosedAt DESC
           """,
       countQuery =
@@ -52,8 +52,8 @@ public interface DiagnosisRepository extends JpaRepository<Diagnosis, UUID> {
           AND (:cropId IS NULL OR d.crop.id = :cropId)
           AND (:severity IS NULL OR d.primarySeverity = :severity)
           AND (:treatmentStatus IS NULL OR d.treatmentStatus = :treatmentStatus)
-          AND (:startDate IS NULL OR d.diagnosedAt >= :startDate)
-          AND (:endDate IS NULL OR d.diagnosedAt <= :endDate)
+          AND d.diagnosedAt >= :startDate
+          AND d.diagnosedAt <= :endDate
           """)
   Page<Diagnosis> findByFilters(
       @Param("userId") UUID userId,

@@ -39,8 +39,10 @@ public class DiagnosisService {
       LocalDate endDate,
       int page,
       int size) {
-    LocalDateTime startDateTime = startDate != null ? startDate.atStartOfDay() : null;
-    LocalDateTime endDateTime = endDate != null ? endDate.atTime(LocalTime.MAX) : null;
+    LocalDateTime startDateTime =
+        startDate != null ? startDate.atStartOfDay() : LocalDateTime.of(2000, 1, 1, 0, 0);
+    LocalDateTime endDateTime =
+        endDate != null ? endDate.atTime(LocalTime.MAX) : LocalDateTime.of(9999, 12, 31, 23, 59);
 
     Page<Diagnosis> diagnosisPage =
         diagnosisRepository.findByFilters(
