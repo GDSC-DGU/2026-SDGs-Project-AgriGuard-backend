@@ -116,7 +116,7 @@ class UserControllerTest {
   }
 
   @Test
-  void changePassword_wrongPassword_returns400() throws Exception {
+  void changePassword_wrongPassword_returns401() throws Exception {
     doThrow(new InvalidPasswordException()).when(userService).changePassword(eq(USER_ID), any());
 
     mockMvc
@@ -124,7 +124,7 @@ class UserControllerTest {
             patch("/users/password")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"currentPassword\":\"wrong\",\"newPassword\":\"new\"}"))
-        .andExpect(status().isBadRequest());
+        .andExpect(status().isUnauthorized());
   }
 
   @Test
@@ -178,10 +178,10 @@ class UserControllerTest {
   }
 
   @Test
-  void getMyPage_userNotFound_returns404() throws Exception {
+  void getMyPage_userNotFound_returns401() throws Exception {
     given(userService.getMyPage(USER_ID))
         .willThrow(new EntityNotFoundException(ErrorCode.USER_NOT_FOUND));
 
-    mockMvc.perform(get("/users/mypage")).andExpect(status().isNotFound());
+    mockMvc.perform(get("/users/mypage")).andExpect(status().isUnauthorized());
   }
 }

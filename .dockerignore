@@ -1,0 +1,15 @@
+build/
+out/
+tmp/
+.gradle/
+.git/
+.github/
+.idea/
+.claude/
+docs/
+.env
+.env.example
+.gitignore
+.gitattributes
+README.md
+gradlew.bat
