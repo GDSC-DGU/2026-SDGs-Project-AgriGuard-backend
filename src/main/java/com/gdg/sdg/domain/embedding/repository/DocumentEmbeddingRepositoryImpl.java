@@ -23,7 +23,7 @@ public class DocumentEmbeddingRepositoryImpl implements DocumentEmbeddingReposit
   @Override
   @SuppressWarnings("unchecked")
   public List<DocumentEmbedding> findSimilarByEmbedding(
-      float[] embedding, String diseaseName, int limit) {
+      float[] embedding, String targetName, int limit) {
     String vectorStr = VectorUtils.toVectorString(embedding);
 
     /*
@@ -32,19 +32,19 @@ public class DocumentEmbeddingRepositoryImpl implements DocumentEmbeddingReposit
      * vector 리터럴은 float[] 변환값이므로 SQL injection 위험 없음.
      */
     String selectClause =
-        "SELECT id::text, content, embedding::text, source, disease_name, created_at "
+        "SELECT id::text, content, embedding::text, source, target_name, created_at "
             + "FROM document_embeddings ";
 
     Query query;
 
-    if (diseaseName != null) {
+    if (targetName != null) {
       String sql =
           selectClause
-              + "WHERE disease_name = ? "
+              + "WHERE target_name = ? "
               + "ORDER BY embedding <=> CAST(? AS vector) "
               + "LIMIT ?";
       query = em.createNativeQuery(sql);
-      query.setParameter(1, diseaseName);
+      query.setParameter(1, targetName);
       query.setParameter(2, vectorStr);
       query.setParameter(3, limit);
     } else {
@@ -63,7 +63,7 @@ public class DocumentEmbeddingRepositoryImpl implements DocumentEmbeddingReposit
       doc.setContent((String) row[1]);
       doc.setEmbedding((String) row[2]); // "[x,y,z]" 형식
       doc.setSource((String) row[3]);
-      doc.setDiseaseName((String) row[4]);
+      doc.setTargetName((String) row[4]);
       if (row[5] instanceof Timestamp ts) {
         doc.setCreatedAt(ts.toLocalDateTime());
       }

@@ -8,9 +8,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface DocumentEmbeddingRepository
     extends JpaRepository<DocumentEmbedding, UUID>, DocumentEmbeddingRepositoryCustom {
 
-  List<DocumentEmbedding> findByDiseaseName(String diseaseName);
+  List<DocumentEmbedding> findByTargetName(String targetName);
 
   List<DocumentEmbedding> findBySource(String source);
 
-  void deleteByDiseaseName(String diseaseName);
+  void deleteByTargetName(String targetName);
 }
