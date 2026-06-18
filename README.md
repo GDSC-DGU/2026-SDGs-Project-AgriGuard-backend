@@ -246,6 +246,8 @@ cp .env.example .env
 SUPABASE_DB_URL=jdbc:postgresql://db.<project-ref>.supabase.co:5432/postgres?sslmode=require
 SUPABASE_DB_USERNAME=postgres
 SUPABASE_DB_PASSWORD=<database-password>
+JWT_SECRET=<jwt-secret-key>
+GOOGLE_GENAI_API_KEY=<gemini-api-key>
 ```
 
 ### 실행
@@ -262,22 +264,24 @@ SUPABASE_DB_PASSWORD=<database-password>
 
 | 환경 | 프로파일 | DB 연결 | Flyway | 포트 |
 |------|---------|---------|--------|------|
-| 로컬 개발 | `local` | Supabase (pooler) | 비활성화 | 8090 |
+| 로컬 개발 | `local` | Supabase (pooler) | 활성화 | 8090 |
 | 통합 테스트 | `integration` | Testcontainers (Docker) | 활성화 | - |
 | 운영 | `prod` | Supabase (직접 연결) | 활성화 | 8080 |
 
 **로컬 개발** (`application-local.yaml`)
-- Flyway 비활성화: Supabase pooler URL은 DDL을 지원하지 않아 Flyway 실행 불가
+- Flyway 활성화
 - 서버 포트 8090 사용
 - `.env`에 Supabase pooler 연결 정보 필요
 
 **통합 테스트**
 - Docker 필수: Testcontainers가 PostgreSQL 컨테이너(`pgvector/pgvector:pg16`)를 자동 생성
 - `@ServiceConnection`이 DB 연결을 Testcontainer로 자동 설정
-- Flyway가 V1, V2 마이그레이션을 컨테이너 DB에 실행
+- Flyway가 V1~V4 마이그레이션을 컨테이너 DB에 실행
+- Spring AI AutoConfiguration 제외 (`TestAiConfig`에서 Mock 처리)
 - 실행: `./gradlew test`
 
 **운영**
+- Docker 멀티스테이지 빌드 (`eclipse-temurin:21`) → Cloud Run 배포
 - Supabase 직접 연결 URL 필요 (IPv6 지원 환경)
 - 환경변수 `SUPABASE_DIRECT_URL`, `SUPABASE_DIRECT_USERNAME`, `SUPABASE_DIRECT_PASSWORD` 설정
 - Flyway가 앱 시작 시 마이그레이션 자동 실행
@@ -297,16 +301,16 @@ SUPABASE_DB_PASSWORD=<database-password>
 
 - [x] 프로젝트 초기 설정
 - [x] Supabase 데이터소스 설정
-- [x] Flyway 마이그레이션 (V1 스키마)
+- [x] Flyway 마이그레이션 (V1~V4 스키마)
 - [x] ERD 기반 Entity 구현 (9개 테이블)
 - [x] Spotless 코드 포맷팅 설정
-- [ ] 회원 인증 (JWT)
+- [x] 회원 인증 (JWT)
 - [ ] 이미지 업로드 및 AI 서버 연동
 - [ ] 기상청 API 연동
-- [ ] 진단 기록 / 캘린더 API
-- [ ] RAG 챗봇 API
-- [ ] Redis 캐싱 적용 (기상 데이터)
-- [ ] Docker 배포
+- [x] 진단 기록 / 캘린더 API
+- [x] RAG 챗봇 API
+- [x] Redis 캐싱 적용 (기상 데이터)
+- [x] Cloud Run 배포
 
 ---
 

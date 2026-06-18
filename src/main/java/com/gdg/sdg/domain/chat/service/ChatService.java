@@ -31,6 +31,7 @@ public class ChatService {
   private final ChatMessageRepository chatMessageRepository;
   private final UserRepository userRepository;
   private final DiagnosisRepository diagnosisRepository;
+  private final AiChatService aiChatService;
 
   @Transactional
   public ChatSessionResponse createSession(UUID userId, ChatSessionCreateRequest request) {
@@ -93,8 +94,19 @@ public class ChatService {
             .build();
     chatMessageRepository.save(userMessage);
 
-    chatSessionRepository.updateLastMessage(sessionId, request.message());
+    String aiResponse = aiChatService.generateResponse(session, request.message());
 
-    return ChatMessageResponse.from(userMessage);
+    ChatMessage assistantMessage =
+        ChatMessage.builder()
+            .session(session)
+            .role("assistant")
+            .text(aiResponse)
+            .verified(true)
+            .build();
+    chatMessageRepository.save(assistantMessage);
+
+    chatSessionRepository.updateLastMessage(sessionId, aiResponse);
+
+    return ChatMessageResponse.from(assistantMessage);
   }
 }

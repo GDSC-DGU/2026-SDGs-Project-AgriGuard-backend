@@ -33,11 +33,23 @@ public class DocumentEmbedding {
   @Column(name = "embedding", nullable = false, columnDefinition = "vector(768)")
   private String embedding;
 
-  @Column(length = 100)
+  @Column(length = 500)
   private String source;
 
-  @Column(name = "disease_name", length = 100)
-  private String diseaseName;
+  @Column(name = "target_name", length = 100)
+  private String targetName;
+
+  @Column(name = "crop_name", length = 50)
+  private String cropName;
+
+  @Column(name = "target_type", length = 20)
+  private String targetType;
+
+  @Column(name = "chunk_type", length = 50)
+  private String chunkType;
+
+  @Column(name = "source_name", length = 100)
+  private String sourceName;
 
   @CreationTimestamp
   @Column(name = "created_at", nullable = false, updatable = false)

@@ -54,3 +54,16 @@ app:
 scheduling:
   weather-cleanup:
     cron: "0 0 * * * *"
+
+spring.ai.google.genai:
+  api-key: ${GOOGLE_GENAI_API_KEY}
+  chat:
+    options:
+      model: gemini-2.5-flash
+
+spring.ai.google.genai.embedding:
+  api-key: ${GOOGLE_GENAI_API_KEY}
+  text:
+    options:
+      model: gemini-embedding-001
+      dimensions: 768

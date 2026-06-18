@@ -375,8 +375,12 @@ CREATE TABLE document_embeddings (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   content      TEXT NOT NULL,
   embedding    vector(768) NOT NULL,
-  source       VARCHAR(100),
-  disease_name VARCHAR(100),
+  source       VARCHAR(500),
+  target_name  VARCHAR(100),
+  crop_name    VARCHAR(50),
+  target_type  VARCHAR(20),
+  chunk_type   VARCHAR(50),
+  source_name  VARCHAR(100),
   created_at   TIMESTAMP NOT NULL DEFAULT now()
 );
 
@@ -390,6 +394,10 @@ CREATE INDEX ON document_embeddings
 | id | UUID | PK | 임베딩 레코드 ID |
 | content | TEXT | NOT NULL | 원본 청크 텍스트 |
 | embedding | vector(768) | NOT NULL | Gemini Embedding 벡터 (768차원) |
-| source | VARCHAR(100) | NULL | 출처 (농촌진흥청, NCPMS 등) |
-| disease_name | VARCHAR(100) | NULL | 질병명 필터링용 (nullable, 자유 채팅 시 전체 검색) |
+| source | VARCHAR(500) | NULL | 출처 URL 또는 경로 |
+| target_name | VARCHAR(100) | NULL | 대상명 (질병명/해충명 등, 자유 채팅 시 전체 검색) |
+| crop_name | VARCHAR(50) | NULL | 작물명 |
+| target_type | VARCHAR(20) | NULL | 대상 유형 (disease, pest 등) |
+| chunk_type | VARCHAR(50) | NULL | 청크 유형 (symptom, treatment 등) |
+| source_name | VARCHAR(100) | NULL | 출처명 (농촌진흥청, NCPMS 등) |
 | created_at | TIMESTAMP | NOT NULL | 적재 일시 |

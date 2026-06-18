@@ -3,6 +3,9 @@ spring:
     exclude:
       - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
       - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+      - org.springframework.ai.autoconfigure.google.genai.GoogleGenAiAutoConfiguration
+      - org.springframework.ai.autoconfigure.embedding.EmbeddingModelAutoConfiguration
+      - org.springframework.ai.autoconfigure.chat.ChatModelAutoConfiguration
 
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sdg}
