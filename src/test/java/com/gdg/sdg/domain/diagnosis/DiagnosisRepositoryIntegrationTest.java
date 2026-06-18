@@ -53,7 +53,7 @@ class DiagnosisRepositoryIntegrationTest extends BaseIntegrationTest {
   @Test
   void save_withNullWeatherFields() {
     User user = createUser("diag-null@example.com");
-    Crop crop = cropRepository.findByName("딸기").orElseThrow();
+    Crop crop = cropRepository.findByName("배추").orElseThrow();
 
     Diagnosis diagnosis =
         Diagnosis.builder()
