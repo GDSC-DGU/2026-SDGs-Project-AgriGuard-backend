@@ -29,7 +29,10 @@ public enum ErrorCode {
 
   // Chat
   CHAT_SESSION_NOT_FOUND(HttpStatus.NOT_FOUND, "CH001", "채팅 세션을 찾을 수 없습니다."),
-  AI_RESPONSE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "CH002", "AI 응답 생성에 실패했습니다.");
+  AI_RESPONSE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "CH002", "AI 응답 생성에 실패했습니다."),
+  AI_SERVICE_UNAVAILABLE(
+      HttpStatus.SERVICE_UNAVAILABLE, "CH003", "AI 서비스가 일시적으로 응답하지 않습니다. 잠시 후 다시 시도해 주세요."),
+  AI_REQUEST_INVALID(HttpStatus.INTERNAL_SERVER_ERROR, "CH004", "AI 요청 처리 중 오류가 발생했습니다.");
 
   private final HttpStatus httpStatus;
   private final String code;
