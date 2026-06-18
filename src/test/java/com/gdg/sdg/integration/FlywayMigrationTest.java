@@ -52,6 +52,6 @@ class FlywayMigrationTest extends BaseIntegrationTest {
   void cropsTableContainsExpectedEntries() {
     var names = jdbcTemplate.queryForList("SELECT name FROM crops ORDER BY id", String.class);
 
-    assertThat(names).contains("고추", "토마토", "딸기", "오이", "감자", "배추", "상추", "파프리카", "가지", "수박");
+    assertThat(names).contains("고추", "토마토", "오이", "배추", "무", "애호박", "양배추", "콩", "파", "호박");
   }
 }
