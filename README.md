@@ -306,10 +306,9 @@ GOOGLE_GENAI_API_KEY=<gemini-api-key>
 - [x] Spotless 코드 포맷팅 설정
 - [x] 회원 인증 (JWT)
 - [ ] 이미지 업로드 및 AI 서버 연동
-- [ ] 기상청 API 연동
+- [ ] 기상청 API 연동 및 Redis 캐싱 적용
 - [x] 진단 기록 / 캘린더 API
 - [x] RAG 챗봇 API
-- [x] Redis 캐싱 적용 (기상 데이터)
 - [x] Cloud Run 배포
 
 ---
