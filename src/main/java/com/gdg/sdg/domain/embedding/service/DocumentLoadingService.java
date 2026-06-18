@@ -24,7 +24,11 @@ public class DocumentLoadingService {
       String targetType,
       String chunkType,
       String sourceName) {
-    log.info("Loading document: targetName={}, targetType={}, source={}", targetName, targetType, source);
+    log.info(
+        "Loading document: targetName={}, targetType={}, source={}",
+        targetName,
+        targetType,
+        source);
 
     float[] embedding = embeddingService.embed(content);
 

@@ -49,14 +49,8 @@ public class AiChatService {
               .append(" (")
               .append(topResult.getDiseaseName())
               .append(")\n");
-          contextBuilder
-              .append("심각도: ")
-              .append(topResult.getSeverity())
-              .append("\n");
-          contextBuilder
-              .append("신뢰도: ")
-              .append(topResult.getConfidence())
-              .append("%\n\n");
+          contextBuilder.append("심각도: ").append(topResult.getSeverity()).append("\n");
+          contextBuilder.append("신뢰도: ").append(topResult.getConfidence()).append("%\n\n");
 
           // 2. RAG 컨텍스트 추가
           String ragContext = ragService.retrieveContext(userMessage, topResult.getDiseaseName());
