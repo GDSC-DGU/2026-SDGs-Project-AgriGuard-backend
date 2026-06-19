@@ -27,7 +27,7 @@ public class DiagnosisController {
   public ResponseEntity<ApiResponse<DiagnosisDetailResponse>> createDiagnosis(
       @CurrentUserId UUID userId,
       @Valid @ModelAttribute DiagnosisCreateRequest request,
-      @RequestPart MultipartFile file) {
+      @RequestPart("image") MultipartFile file) {
     return ResponseEntity.ok(
         ApiResponse.ok(diagnosisService.createDiagnosis(userId, request, file)));
   }
