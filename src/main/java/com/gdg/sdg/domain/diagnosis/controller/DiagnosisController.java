@@ -1,5 +1,7 @@
 package com.gdg.sdg.domain.diagnosis.controller;
 
+import static org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE;
+
 import com.gdg.sdg.domain.diagnosis.dto.*;
 import com.gdg.sdg.domain.diagnosis.service.DiagnosisService;
 import com.gdg.sdg.global.common.ApiResponse;
@@ -12,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/diagnoses")
@@ -19,6 +22,15 @@ import org.springframework.web.bind.annotation.*;
 public class DiagnosisController {
 
   private final DiagnosisService diagnosisService;
+
+  @PostMapping(consumes = MULTIPART_FORM_DATA_VALUE)
+  public ResponseEntity<ApiResponse<DiagnosisDetailResponse>> createDiagnosis(
+      @CurrentUserId UUID userId,
+      @Valid @ModelAttribute DiagnosisCreateRequest request,
+      @RequestPart MultipartFile file) {
+    return ResponseEntity.ok(
+        ApiResponse.ok(diagnosisService.createDiagnosis(userId, request, file)));
+  }
 
   @GetMapping
   public ResponseEntity<ApiResponse<DiagnosisPageResponse>> getDiagnoses(
