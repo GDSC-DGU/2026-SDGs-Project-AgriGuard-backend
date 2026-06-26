@@ -35,6 +35,7 @@ public class AiDiagnosisClient {
               })
           .contentType(MediaType.parseMediaType(file.getContentType()));
       builder.part("crop", cropName);
+      builder.part("detailed", "true");
 
       return restClient
           .post()
