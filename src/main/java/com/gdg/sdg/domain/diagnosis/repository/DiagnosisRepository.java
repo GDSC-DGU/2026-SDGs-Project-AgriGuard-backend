@@ -88,6 +88,7 @@ public interface DiagnosisRepository extends JpaRepository<Diagnosis, UUID> {
       """
       SELECT d FROM Diagnosis d JOIN FETCH d.crop
       WHERE d.user.id <> :userId
+      AND d.crop.id = :cropId
       AND d.id IN (
         SELECT dr2.diagnosis.id FROM DiagnosisResult dr2
         WHERE dr2.diseaseName = :diseaseName AND dr2.rank = 1
@@ -95,7 +96,10 @@ public interface DiagnosisRepository extends JpaRepository<Diagnosis, UUID> {
       ORDER BY d.diagnosedAt DESC
       """)
   List<Diagnosis> findSimilarCases(
-      @Param("userId") UUID userId, @Param("diseaseName") String diseaseName, Pageable pageable);
+      @Param("userId") UUID userId,
+      @Param("cropId") Integer cropId,
+      @Param("diseaseName") String diseaseName,
+      Pageable pageable);
 
   @Query(
       """
