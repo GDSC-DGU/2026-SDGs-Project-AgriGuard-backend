@@ -23,31 +23,40 @@ public class WeatherService {
 
   public WeatherData fetchWeather(String location) {
     try {
-      String city = extractCity(location);
-      if (city == null) {
+      List<String> candidates = extractCityCandidates(location);
+      if (candidates.isEmpty()) {
         return null;
       }
 
-      Map<String, Object> geoResponse =
-          geocodingClient
-              .get()
-              .uri("/v1/search?name={city}&count=1&language=ko", city)
-              .retrieve()
-              .body(new ParameterizedTypeReference<>() {});
+      double latitude = 0;
+      double longitude = 0;
+      boolean found = false;
 
-      if (geoResponse == null || !geoResponse.containsKey("results")) {
-        log.warn("Geocoding 결과 없음: {}", city);
-        return null;
+      for (String city : candidates) {
+        Map<String, Object> geoResponse =
+            geocodingClient
+                .get()
+                .uri("/v1/search?name={city}&count=1&language=ko", city)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+
+        if (geoResponse != null && geoResponse.containsKey("results")) {
+          @SuppressWarnings("unchecked")
+          List<Map<String, Object>> results =
+              (List<Map<String, Object>>) geoResponse.get("results");
+          if (!results.isEmpty()) {
+            latitude = ((Number) results.get(0).get("latitude")).doubleValue();
+            longitude = ((Number) results.get(0).get("longitude")).doubleValue();
+            found = true;
+            break;
+          }
+        }
       }
 
-      @SuppressWarnings("unchecked")
-      List<Map<String, Object>> results = (List<Map<String, Object>>) geoResponse.get("results");
-      if (results.isEmpty()) {
+      if (!found) {
+        log.warn("Geocoding 결과 없음: {}", location);
         return null;
       }
-
-      double latitude = ((Number) results.get(0).get("latitude")).doubleValue();
-      double longitude = ((Number) results.get(0).get("longitude")).doubleValue();
 
       Map<String, Object> forecastResponse =
           forecastClient
@@ -78,12 +87,16 @@ public class WeatherService {
     }
   }
 
-  private String extractCity(String location) {
+  private List<String> extractCityCandidates(String location) {
     if (location == null || location.isBlank()) {
-      return null;
+      return List.of();
     }
     String[] parts = location.trim().split("\\s+");
-    return parts[parts.length - 1];
+    if (parts.length == 1) {
+      return List.of(parts[0]);
+    }
+    // 마지막 단어(구/군) 먼저 시도, 실패 시 첫 번째 단어(시/도) 시도
+    return List.of(parts[parts.length - 1], parts[0]);
   }
 
   private BigDecimal toBigDecimal(Object value) {
