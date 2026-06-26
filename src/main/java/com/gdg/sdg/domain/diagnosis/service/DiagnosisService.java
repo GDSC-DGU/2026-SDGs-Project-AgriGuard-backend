@@ -14,6 +14,7 @@ import com.gdg.sdg.domain.user.entity.User;
 import com.gdg.sdg.domain.user.repository.UserRepository;
 import com.gdg.sdg.global.exception.EntityNotFoundException;
 import com.gdg.sdg.global.exception.ErrorCode;
+import com.gdg.sdg.domain.diagnosis.service.WeatherService.WeatherData;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -33,6 +34,28 @@ import org.springframework.web.multipart.MultipartFile;
 @Transactional(readOnly = true)
 public class DiagnosisService {
 
+  private static final Map<String, String> DISEASE_KR_TO_EN =
+      Map.ofEntries(
+          Map.entry("고추탄저병", "pepper_anthracnose"),
+          Map.entry("고추흰가루병", "pepper_powdery_mildew"),
+          Map.entry("무검은무늬병", "radish_black_spot"),
+          Map.entry("배추검음썩음병", "napa_cabbage_black_rot"),
+          Map.entry("배추노균병", "napa_cabbage_downy_mildew"),
+          Map.entry("애호박노균병", "zucchini_downy_mildew"),
+          Map.entry("애호박흰가루병", "zucchini_powdery_mildew"),
+          Map.entry("양배추균핵병", "cabbage_sclerotinia_rot"),
+          Map.entry("양배추무름병", "cabbage_soft_rot"),
+          Map.entry("오이노균병", "cucumber_downy_mildew"),
+          Map.entry("오이흰가루병", "cucumber_powdery_mildew"),
+          Map.entry("콩불마름병", "soybean_bacterial_blight"),
+          Map.entry("콩점무늬병", "soybean_leaf_spot"),
+          Map.entry("토마토잎마름병", "tomato_leaf_blight"),
+          Map.entry("파검은무늬병", "green_onion_black_spot"),
+          Map.entry("파노균병", "green_onion_downy_mildew"),
+          Map.entry("파녹병", "green_onion_rust"),
+          Map.entry("호박노균병", "pumpkin_downy_mildew"),
+          Map.entry("호박흰가루병", "pumpkin_powdery_mildew"));
+
   private final DiagnosisRepository diagnosisRepository;
   private final DiagnosisResultRepository diagnosisResultRepository;
   private final TreatmentStepRepository treatmentStepRepository;
@@ -40,6 +63,7 @@ public class DiagnosisService {
   private final UserRepository userRepository;
   private final AiDiagnosisClient aiDiagnosisClient;
   private final GcsStorageService gcsStorageService;
+  private final WeatherService weatherService;
 
   @Transactional
   public DiagnosisDetailResponse createDiagnosis(
@@ -59,14 +83,23 @@ public class DiagnosisService {
     String imageUrl = gcsStorageService.upload(file);
     String primarySeverity = aiResponse.isHealthy() ? "정상" : aiResponse.severity();
 
-    Diagnosis diagnosis =
+    Diagnosis.DiagnosisBuilder diagnosisBuilder =
         Diagnosis.builder()
             .user(user)
             .crop(crop)
             .imageUrl(imageUrl)
             .location(request.location())
-            .primarySeverity(primarySeverity)
-            .build();
+            .primarySeverity(primarySeverity);
+
+    WeatherData weather = weatherService.fetchWeather(request.location());
+    if (weather != null) {
+      diagnosisBuilder
+          .temperature(weather.temperature())
+          .humidity(weather.humidity())
+          .precipitation(weather.precipitation());
+    }
+
+    Diagnosis diagnosis = diagnosisBuilder.build();
 
     diagnosisRepository.save(diagnosis);
 
@@ -77,9 +110,10 @@ public class DiagnosisService {
         results.stream()
             .map(
                 r -> {
+                  String treatmentKey = resolveDiseaseName(r);
                   List<TreatmentStepResponse> steps =
                       treatmentStepRepository
-                          .findByDiseaseNameOrderByStepOrderAsc(r.getDiseaseName())
+                          .findByDiseaseNameOrderByStepOrderAsc(treatmentKey)
                           .stream()
                           .map(TreatmentStepResponse::from)
                           .toList();
@@ -189,9 +223,10 @@ public class DiagnosisService {
         results.stream()
             .map(
                 r -> {
+                  String treatmentKey = resolveDiseaseName(r);
                   List<TreatmentStepResponse> steps =
                       treatmentStepRepository
-                          .findByDiseaseNameOrderByStepOrderAsc(r.getDiseaseName())
+                          .findByDiseaseNameOrderByStepOrderAsc(treatmentKey)
                           .stream()
                           .map(TreatmentStepResponse::from)
                           .toList();
@@ -213,7 +248,7 @@ public class DiagnosisService {
   public List<SimilarCaseResponse> getSimilarCases(UUID userId, UUID diagnosisId) {
     Diagnosis diagnosis =
         diagnosisRepository
-            .findByIdAndUserId(diagnosisId, userId)
+            .findByIdAndUserIdWithCrop(diagnosisId, userId)
             .orElseThrow(() -> new EntityNotFoundException(ErrorCode.DIAGNOSIS_NOT_FOUND));
 
     DiagnosisResult topResult =
@@ -223,9 +258,10 @@ public class DiagnosisService {
       return List.of();
     }
 
+    String resolvedName = resolveDiseaseName(topResult);
     List<Diagnosis> similarCases =
         diagnosisRepository.findSimilarCases(
-            userId, topResult.getDiseaseName(), PageRequest.of(0, 10));
+            userId, diagnosis.getCrop().getId(), resolvedName, PageRequest.of(0, 10));
 
     return similarCases.stream().map(SimilarCaseResponse::from).toList();
   }
@@ -241,6 +277,14 @@ public class DiagnosisService {
                     ((Number) row[2]).longValue(),
                     ((Number) row[3]).longValue()))
         .toList();
+  }
+
+  private String resolveDiseaseName(DiagnosisResult result) {
+    if ("unknown".equals(result.getDiseaseName())) {
+      String mapped = DISEASE_KR_TO_EN.get(result.getDiseaseNameKr());
+      return mapped != null ? mapped : result.getDiseaseName();
+    }
+    return result.getDiseaseName();
   }
 
   private Map<UUID, DiagnosisResult> getTopResultMap(List<UUID> diagnosisIds) {
