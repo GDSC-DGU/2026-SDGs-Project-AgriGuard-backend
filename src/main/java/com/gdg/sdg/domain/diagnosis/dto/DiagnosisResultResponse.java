@@ -19,9 +19,11 @@ public record DiagnosisResultResponse(
 
   public static DiagnosisResultResponse from(
       DiagnosisResult result, List<TreatmentStepResponse> treatmentSteps) {
+    String displayName =
+        "unknown".equals(result.getDiseaseName()) ? "탐지 불가" : result.getDiseaseName();
     return new DiagnosisResultResponse(
         result.getId(),
-        result.getDiseaseName(),
+        displayName,
         result.getDiseaseNameKr(),
         result.getConfidence(),
         result.getSeverity(),

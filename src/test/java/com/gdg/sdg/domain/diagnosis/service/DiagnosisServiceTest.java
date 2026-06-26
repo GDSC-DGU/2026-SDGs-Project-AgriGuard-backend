@@ -185,11 +185,13 @@ class DiagnosisServiceTest {
               .precipitation(new BigDecimal("5.0"))
               .diagnosedAt(LocalDateTime.of(2026, 5, 10, 14, 0))
               .build();
-      given(diagnosisRepository.findByIdAndUserId(diagnosisId, userId))
+      given(diagnosisRepository.findByIdAndUserIdWithCrop(diagnosisId, userId))
           .willReturn(Optional.of(diagnosis));
       given(diagnosisResultRepository.findFirstByDiagnosisIdOrderByRankAsc(diagnosisId))
           .willReturn(Optional.of(diagnosisResult));
-      given(diagnosisRepository.findSimilarCases(eq(userId), eq("Anthracnose"), any()))
+      given(
+              diagnosisRepository.findSimilarCases(
+                  eq(userId), eq(crop.getId()), eq("Anthracnose"), any()))
           .willReturn(List.of(other));
 
       List<SimilarCaseResponse> result = diagnosisService.getSimilarCases(userId, diagnosisId);
@@ -201,7 +203,7 @@ class DiagnosisServiceTest {
 
     @Test
     void noTopResult_returnsEmpty() {
-      given(diagnosisRepository.findByIdAndUserId(diagnosisId, userId))
+      given(diagnosisRepository.findByIdAndUserIdWithCrop(diagnosisId, userId))
           .willReturn(Optional.of(diagnosis));
       given(diagnosisResultRepository.findFirstByDiagnosisIdOrderByRankAsc(diagnosisId))
           .willReturn(Optional.empty());
