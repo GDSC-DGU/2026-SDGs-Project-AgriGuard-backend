@@ -19,7 +19,7 @@ class CropRepositoryIntegrationTest extends BaseIntegrationTest {
   @Test
   void findAll_returnsInitialCrops() {
     List<Crop> crops = cropRepository.findAll();
-    assertThat(crops).hasSize(10);
+    assertThat(crops).hasSize(11);
   }
 
   @Test
