@@ -45,13 +45,13 @@ class FlywayMigrationTest extends BaseIntegrationTest {
   void cropsTableHasInitialData() {
     Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM crops", Integer.class);
 
-    assertThat(count).isEqualTo(10);
+    assertThat(count).isEqualTo(11);
   }
 
   @Test
   void cropsTableContainsExpectedEntries() {
     var names = jdbcTemplate.queryForList("SELECT name FROM crops ORDER BY id", String.class);
 
-    assertThat(names).contains("고추", "토마토", "오이", "배추", "무", "애호박", "양배추", "콩", "파", "호박");
+    assertThat(names).contains("고추", "토마토", "오이", "배추", "무", "애호박", "양배추", "콩", "파", "호박", "기타");
   }
 }
